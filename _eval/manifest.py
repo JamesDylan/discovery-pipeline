@@ -41,6 +41,7 @@ OWNED = [
     "_templates/",
     "_eval/",
     "_shared/operating-principles.md",
+    "_shared/writing-style.md",
     "_shared/report-design-system.md",
     "_shared/report-content-schema.md",
     "99-vision-synthesis/CLAUDE.md",
