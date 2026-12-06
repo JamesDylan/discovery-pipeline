@@ -50,7 +50,7 @@ Detail on every stage: who is involved, what it is really for, and what usually 
 
 ## Two rules to follow every time
 
-1. **Start Claude Code at the workspace root**, never inside a run or stage folder. The root `CLAUDE.md` only loads from there, and the stage files' relative paths only resolve from there.
+1. **Start Claude Code at the workspace root**, never inside a run or stage folder. The root `CLAUDE.md` (which loads `AGENTS.md`) only loads from there, and the stage files' relative paths only resolve from there.
 2. **Use a fresh conversation for each stage.** Type `/clear` between stages. In one long chat, earlier stages leak into later ones and Claude's questions get weaker.
 
 ## Day 0 — Setup (stage 00)
@@ -317,5 +317,5 @@ deliverable.
 
 ---
 
-*Related files: `README.md` (what this is and why) · `CLAUDE.md` (the map) ·
+*Related files: `README.md` (what this is and why) · `AGENTS.md` (the map) ·
 `CONTEXT.md` (the structure) · `_shared/CONTEXT.md` (the shared reference files)*

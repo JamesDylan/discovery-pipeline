@@ -32,3 +32,18 @@ defaults live in `prd_digest.py`. A house overrides them in a ` ```prd-rules ` b
 `prd.digest-fixture` when the parser no longer produces `_eval/fixtures/prd-digest/expected-digest.md`.
 
 `./digest --file <prd> [--out <file>]` digests any PRD, for trying it on a real one.
+
+## `viz.py` and `links.py` — a map of the workspace
+
+A picture of which file feeds which. Use it to see a pipeline's shape, or to spot a contract that loads something it shouldn't. It changes nothing, and no stage runs it.
+
+```
+python3 -I _tools/links.py . --skip _plans --skip _reference --graph _eval/report/graph.jsonl
+python3 -I _tools/viz.py _eval/report/graph.jsonl
+```
+
+This writes `_eval/report/viz.html`. Open it in a browser. The page loads its graph library from the internet. A node is a `.md` file. An edge is a markdown link, an `@` import, or a backticked path under a contract's Inputs heading. Template contracts are read as if they were a run at the root, the way `./eval` reads them.
+
+`links.py` also prints the paths it can't resolve. Ignore that list: `./eval` is the checker. A template stage has no `output/` yet, so its upstream outputs always look missing.
+
+Both scripts come from [icm-architect](https://github.com/RinDig/icm-architect) at commit `8bc2f56`, under the MIT licence (`LICENSE-icm-architect`). `links.py` has two local edits, marked `discovery-pipeline:`. The first keeps `_templates/` in the graph. The second turns backticked Inputs paths into edges.

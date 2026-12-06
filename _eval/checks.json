@@ -1,10 +1,10 @@
 {
-  "_comment": "Edit this file to change what the eval enforces. No code changes needed. Severities: fail | warn | info.",
+  "_comment": "Edit this file to change what the eval enforces. No code changes needed. Severities: fail | warn | info. A required section may list alternatives with |.",
   "required_sections": [
     "Inputs",
     "Process",
     "Outputs",
-    "Human check"
+    "Human check|Check"
   ],
   "templates_dir": "_templates",
   "default_pipeline": "discovery",
@@ -131,6 +131,7 @@
   },
   "_prd_checks_comment": "./eval prd: which file is each pipeline's PRD. Findings are warn while the PRD's header Status is Draft and fail once it matches ready_status, except ready_exempt (heuristics that stay warn). House value lists: the ```prd-rules block in _shared/prd-principles.md.",
   "entrypoints": [
+    "AGENTS.md",
     "CLAUDE.md",
     "CONTEXT.md",
     "AUTHORING.md",

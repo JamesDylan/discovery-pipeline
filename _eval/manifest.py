@@ -29,6 +29,7 @@ MANIFEST = "engine.manifest"
 
 # Engine-owned paths. A trailing "/" means every file under it.
 OWNED = [
+    "AGENTS.md",
     "CLAUDE.md",
     "CONTEXT.md",
     "AUTHORING.md",

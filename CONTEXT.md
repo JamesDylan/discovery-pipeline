@@ -18,7 +18,8 @@ shapes are set, the processes are still being written.
 ## Shape
 
 ```
-CLAUDE.md                 L0 routing and commands — knows no pipeline's stages
+AGENTS.md                 L0 routing and commands — knows no pipeline's stages
+CLAUDE.md                 one line, `@AGENTS.md`, so Claude Code loads it
 CONTEXT.md                L1 this file
 AUTHORING.md              the rules for designing a pipeline
 _shared/                  L3 factory — rules, context, decisions. Stable across runs and pipelines.

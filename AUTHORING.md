@@ -26,17 +26,20 @@ and a human check at that point. A pipeline with no named break point is ceremon
 **3. One stage, one job.** Gathering, reconciling, deciding, making, testing and rendering never
 share a stage. A stage that gathers does not also filter. A stage that filters does not also decide.
 
-**4. Every contract has the same four sections.** `## Inputs`, `## Process`, `## Outputs`,
-`## Human check`. Inputs ends with a **Do NOT load** line naming the stages this one must not see —
+**4. Every contract has the same four sections.** `## Inputs`, `## Process`, `## Outputs`, and
+`## Human check` or `## Check`. Inputs ends with a **Do NOT load** line naming the stages this one must not see —
 usually everything downstream.
 
 **5. One fixed output file per stage, in `output/`.** A file present means the stage is done. There
 is no other status tracker. Several files are allowed only when one stage writes one file per item
 (`<slug>.md`).
 
-**6. Exactly one human check, written as a test a person can fail.** "Review the output" is not a
-check. "Read the trade-off sentence to someone who was not in the room — if they do not wince, it is
-not a trade-off" is.
+**6. Exactly one check, written as a test that can fail.** "Review the output" is not a check. "Read
+the trade-off sentence to someone who was not in the room — if they do not wince, it is not a
+trade-off" is. A `## Human check` is done by a person. A `## Check` is a script or small model: it
+writes `check.md` in the stage folder, first line `pass` or `fail: <why>`, and `fail` stops `work`.
+Use it only where a machine can fail the output for the right reason. Decision stages (rule 7) and
+the break point (rule 2) keep a human check.
 
 **7. A decision stage ends with a trade-off and a log entry.** It completes "We are choosing X, which
 means we accept worse ___" and "We reverse this if ___", and appends the call to
@@ -60,7 +63,7 @@ Stay quiet in the middle of a stage. Say in the pipeline's `CONTEXT.md` where at
 
 | Layer | File | Answers |
 |---|---|---|
-| 0 | `CLAUDE.md` (workspace) | Where am I? What can I type? |
+| 0 | `AGENTS.md` (workspace; `CLAUDE.md` points at it) | Where am I? What can I type? |
 | 1 | `CONTEXT.md` (workspace, then pipeline) | Which pipeline, which stage? |
 | 2 | stage `CONTEXT.md` | What do I do? |
 | 3 | `_shared/` | What rules apply? Stable across runs. |

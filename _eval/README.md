@@ -1,6 +1,6 @@
 # _eval — does this workspace still do what it says?
 
-The workspace has one load-bearing claim, stated in the root `CLAUDE.md`:
+The workspace has one load-bearing claim, stated in the root `AGENTS.md`:
 
 > An agent with no memory must be able to orient, act, and report status from these files alone.
 
@@ -52,7 +52,7 @@ touch a contract.
 |---|---|
 | `walk.entrypoint-missing` | An agent lands in the workspace with nothing to orient on |
 | `walk.route-target-missing` | The root route table sends you somewhere that isn't there |
-| `contract.missing-section` | A stage with no Outputs section leaves nothing behind; with no Human check, nobody stops it |
+| `contract.missing-section` | A stage with no Outputs section leaves nothing behind; with no Human check or Check, nobody stops it |
 | `contract.input-unresolved` | A contract names a reference file that doesn't exist — the stage runs on less than it claims |
 | `contract.input-stage-missing` | A contract names a stage this run doesn't have |
 | `contract.downstream-disagree` | **The silent killer.** Stage 02 writes `options.md`, stage 03 asks for `ideas.md`. Nothing errors; the pipeline just stalls or invents |
@@ -261,7 +261,7 @@ Almost everything lives in **`checks.json`**, not in code:
   - `terminal_folders`, `behaviour_stages`.
 - `default_pipeline` — the pipeline of a run whose `CLAUDE.md` has no `Pipeline:` line.
 - `lineage_file` — where the lineage ledger lives (see below).
-- `required_sections` — the sections every stage contract must have.
+- `required_sections` — the sections every stage contract must have. `|` separates alternatives (`Human check|Check`).
 - `placeholder_tokens` — the strings that mean "not filled in yet".
 - `severities` — promote or demote any check to `fail` / `warn` / `info`.
 - `ignore.check_ids` / `ignore.paths` — record a known, accepted deviation. It still shows in the

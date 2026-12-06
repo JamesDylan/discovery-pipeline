@@ -46,7 +46,7 @@ of the whole PRD. The agent keeps the digest current with `./digest`, as the sta
 | `status` or `status <run>` | Lists runs by pipeline, which stages are done and what's next. Changes nothing |
 
 `<run>` can be part of the name — `work churn` finds `04-reduce-churn`. Close wording works too
-("what's next on churn?"). The exact behaviour is defined in `CLAUDE.md` → Commands.
+("what's next on churn?"). The exact behaviour is defined in `AGENTS.md` → Commands.
 
 **Two habits that matter:**
 
@@ -124,7 +124,8 @@ engine-owned file.
 ## What's in the folder
 
 ```
-CLAUDE.md        the map Claude reads first, and the command definitions
+AGENTS.md        the map an agent reads first, and the command definitions
+CLAUDE.md        one line, `@AGENTS.md`, so Claude Code loads the map
 README.md        this file
 AUTHORING.md     the rules for designing a pipeline
 RUNBOOK.md       facilitator's guide for discovery: roles, each stage in detail, what goes wrong

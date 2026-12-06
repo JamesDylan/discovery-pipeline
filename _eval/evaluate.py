@@ -236,7 +236,7 @@ def check_walk(r: Results) -> None:
             r.add("walk.entrypoint-missing", f"entry point missing: {ep}",
                   scope="workspace", file=ep)
 
-    claude = read(ROOT / "CLAUDE.md")
+    claude = read(ROOT / "AGENTS.md")
     for token in paths_in(claude):
         if token.startswith(tuple(r.spec["external_path_prefixes"])) or "*" in token:
             continue
@@ -251,8 +251,8 @@ def check_walk(r: Results) -> None:
             r.ok("walk.route-target-missing")  # generic reference, not a path claim
         else:
             r.add("walk.route-target-missing",
-                  f"root CLAUDE.md routes to something that does not exist: {candidate}",
-                  scope="workspace", file="CLAUDE.md",
+                  f"root AGENTS.md routes to something that does not exist: {candidate}",
+                  scope="workspace", file="AGENTS.md",
                   line=find_line(claude, candidate))
 
 
@@ -465,12 +465,12 @@ def check_stage_contract(r: Results, run: Path, stage: str, canonical: dict,
 
     # required sections
     for want in r.spec["required_sections"]:
-        if any(h.lower().startswith(want.lower()) for h in secs):
+        if any(h.lower().startswith(w.lower()) for w in want.split("|") for h in secs):
             r.ok("contract.missing-section")
         else:
-            r.add("contract.missing-section", f"no '## {want}' section",
+            r.add("contract.missing-section", f"no '## {want.replace('|', "' or '## ")}' section",
                   scope=scope, file=rel(path),
-                  detail="Every stage contract needs Inputs, Process, Outputs and a Human check. "
+                  detail="Every stage contract needs Inputs, Process, Outputs and a Human check or Check. "
                          "A stage with no Outputs section leaves nothing behind.")
 
     inputs_body = next((b for h, (_, b) in secs.items() if h.lower().startswith("inputs")), "")
