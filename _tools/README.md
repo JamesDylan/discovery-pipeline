@@ -33,6 +33,19 @@ defaults live in `prd_digest.py`. A house overrides them in a ` ```prd-rules ` b
 
 `./digest --file <prd> [--out <file>]` digests any PRD, for trying it on a real one.
 
+## `ledger.py` — edit-rate ledger
+
+Records how much a person changed each stage output, so each stage and pipeline has an edit rate. `work` runs it at two points (`AGENTS.md`, steps 4 and 5):
+
+| When | Command | What it does |
+|---|---|---|
+| After the agent writes a stage output | `python3 _tools/ledger.py snap <run> <stage>` | Copies `output/` into `<stage>/.snapshot.json`, outside `output/` |
+| Before the next step runs | `python3 _tools/ledger.py record <run> <step>` | Compares each pending snapshot with the output now, adds one line per stage to `_eval/ledger.jsonl`, deletes the snapshot |
+
+A line holds metrics only, never content: date, run, pipeline, stage, engine version, outcome, edit ratio and check result. The outcome is `approved` if nothing changed and `edited` if something did. It is `rejected` if the output was deleted, or if `<step>` still has a pending snapshot, which means the step is being re-run. The edit ratio is the share of lines changed, from 0 to 1. The check result is the first word of `check.md`, or `human`.
+
+`./eval` reports the counts as `ledger.edit-rate`. The ledger belongs to the instance: commit it there; the engine never ships one. Terminal folders (`99-…`) are not logged, and the last step of a run is logged only if `work` runs on that run again. `python3 _tools/ledger.py selftest` checks the ratio maths.
+
 ## `viz.py` and `links.py` — a map of the workspace
 
 A picture of which file feeds which. Use it to see a pipeline's shape, or to spot a contract that loads something it shouldn't. It changes nothing, and no stage runs it.

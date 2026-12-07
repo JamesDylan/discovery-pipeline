@@ -54,7 +54,7 @@ OWNED = [
 ]
 
 # Never part of the engine, even under an owned folder.
-EXCLUDE_PREFIXES = ["_eval/report/", "_eval/cases/", "_eval/lineage.json"]
+EXCLUDE_PREFIXES = ["_eval/report/", "_eval/cases/", "_eval/lineage.json", "_eval/ledger.jsonl"]
 EXCLUDE_NAMES = {".DS_Store", "__pycache__"}
 
 # Starter files: the instance fills these in and owns them from then on.

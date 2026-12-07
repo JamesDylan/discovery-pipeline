@@ -34,6 +34,7 @@ import local as local_mod  # noqa: E402
 import manifest as manifest_mod  # noqa: E402
 import prd_digest as prd_digest_mod  # noqa: E402  (process tool; the eval only checks its output)
 import prd_checks as prd_checks_mod  # noqa: E402
+import ledger as ledger_mod  # noqa: E402  (process tool; the eval only reports what it logged)
 
 EVAL_DIR = Path(__file__).resolve().parent
 ROOT = EVAL_DIR.parent
@@ -772,6 +773,25 @@ def check_lineage(r: Results, accept: list[str]) -> None:
                                           indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def check_ledger(r: Results) -> None:
+    """Report the edit rate per pipeline and per stage from _eval/ledger.jsonl (see _tools/ledger.py)."""
+    groups: dict[tuple[str, str], list[dict]] = {}
+    for row in ledger_mod.read_rows():
+        p, s = row.get("pipeline", "?"), row.get("stage", "?")
+        groups.setdefault((p, ""), []).append(row)
+        groups.setdefault((p, s), []).append(row)
+    for (p, s), rows in sorted(groups.items()):
+        n = len(rows)
+        changed = sum(1 for x in rows if x.get("outcome") != "approved")
+        counts = ", ".join(f"{sum(1 for x in rows if x.get('outcome') == o)} {o}"
+                           for o in ("approved", "edited", "rejected"))
+        mean = sum(float(x.get("edit_ratio", 0)) for x in rows) / n
+        r.add("ledger.edit-rate",
+              f"{s or 'whole pipeline'}: {changed}/{n} outputs changed by a person "
+              f"({counts}; mean {mean:.0%} of lines)",
+              scope=p, file=rel(ledger_mod.LEDGER))
+
+
 def run_structure(r: Results, accept: list[str] | None = None) -> None:
     check_engine_manifest(r)
     check_walk(r)
@@ -806,6 +826,7 @@ def run_structure(r: Results, accept: list[str] | None = None) -> None:
 
     check_prd_digests(r)
     check_lineage(r, accept or [])
+    check_ledger(r)
 
 
 def check_prd_digests(r: Results) -> None:

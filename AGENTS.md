@@ -68,9 +68,11 @@ read the running order from the template, not the run's copy — the template is
    If the next step is `live`, say it is a live meeting and offer to help prepare or write up the
    output instead.
 3. Propose it in one line with the reason, and ask the user to confirm or name another step.
-4. Run that step exactly as its `CONTEXT.md` says.
-5. When the output file is written, run the step's check. A **Human check**: stop, quote it, tell
-   the user to edit the output if they disagree. A **Check** (a script or model): run it as written;
+4. First run `python3 _tools/ledger.py record <run> <step>`. It logs how much the person changed
+   the outputs of earlier steps (see the edit-rate ledger in `_tools/README.md`). Then run that step
+   exactly as its `CONTEXT.md` says.
+5. When the output file is written, run `python3 _tools/ledger.py snap <run> <step>`, then the
+   step's check. A **Human check**: stop, quote it, tell the user to edit the output if they disagree. A **Check** (a script or model): run it as written;
    it writes `check.md` in the stage folder, first line `pass` or `fail: <why>`. On `fail`, stop and
    quote the line. Then say: start a new session and type `work <run>` again.
    **Never run a second step in the same session.**

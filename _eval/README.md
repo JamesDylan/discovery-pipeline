@@ -71,6 +71,7 @@ touch a contract.
 | `identity.upstream-missing` | A run's `Upstream:` path does not resolve. (`identity.upstream-not-run` is the info version: the run exists, its stage has not run yet) |
 | `lineage.stale` | A stage output was built on an input that has since changed — a frame edited after options were written, or a release PRD revised after a feature PRD used it. See below |
 | `engine.edited` | An engine-owned file (per `engine.manifest`) was changed in an instance — the fix never reaches anyone else, and the next pull would overwrite it. Only runs if `engine.manifest` exists |
+| `ledger.edit-rate` | Informational: per pipeline and per stage, how many outputs a person approved, edited or rejected, from `_eval/ledger.jsonl`. See `_tools/README.md` |
 | `order.out-of-sequence` | A stage produced output without its declared inputs existing. Legal if deliberate, suspicious otherwise |
 | `contract.upstream-not-run` | Informational: an input isn't there yet because its stage hasn't run |
 
@@ -307,6 +308,7 @@ _eval/
     seed/<stage>/              pre-made upstream outputs so any stage can be tested in isolation
   fixtures/prd-digest/         a synthetic release PRD and the digest ./digest must make of it
   lineage.json                 instance only: which input versions each output was built from. Commit it
+  ledger.jsonl                 instance only: one line per stage output, approved / edited / rejected. Written by _tools/ledger.py. Commit it
   report/                      generated: index.html, results.json, history.jsonl
 ```
 

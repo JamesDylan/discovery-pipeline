@@ -219,6 +219,7 @@
     "shared.dangling-reference": "fail",
     "order.out-of-sequence": "warn",
     "lineage.stale": "warn",
+    "ledger.edit-rate": "info",
     "prd.digest-missing": "warn",
     "prd.digest-stale": "warn",
     "prd.digest-fixture": "fail",

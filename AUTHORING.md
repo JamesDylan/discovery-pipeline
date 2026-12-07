@@ -109,7 +109,10 @@ validation. The handoff stage reads it. When the target is blank, the stage stop
 ## E. Running and proving it
 
 **22. One stage per session.** A session runs one stage, writes its output, quotes the human check,
-and stops. The person edits the output before the next session.
+and stops. The person edits the output before the next session. How much they edit is the quality
+signal: `work` keeps a copy of what the agent wrote and logs approved, edited or rejected per stage
+to `_eval/ledger.jsonl`. A stage edited on most runs needs a better contract; one nobody edits can be
+folded into another.
 
 **23. The operating principles apply in every stage.** One question at a time. Plain English. Push
 for a call; "it depends" is a failure. See `_shared/operating-principles.md`.
