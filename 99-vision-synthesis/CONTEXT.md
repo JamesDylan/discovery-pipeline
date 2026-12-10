@@ -3,13 +3,15 @@
 One job: produce a 12-month product vision that no run produced alone.
 
 ## Inputs
-- Reference (every run): `../_shared/operating-principles.md`
-- Reference (every run): `../_shared/house-view.md`
-- Reference: `../_shared/vision-principles.md`
-- Working: `../NN-<slug>/08_vision-horizon/output/vision-horizon.md` — one per completed run.
-  Find them with `ls [0-9]*-*/08_vision-horizon/output/vision-horizon.md` (only discovery runs have an `08`)
-- Reference: `../_shared/product-context.md` — the product, and the key partner for the readout
-- Reference: `../_shared/decision-log.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference: `_shared/vision-principles.md`
+- Working: `<run>/08_vision-horizon/output/vision-horizon.md` — one per completed run, wherever the run sits.
+  Find them with `python3 _tools/runs.py` (lists every run), or from the workspace root:
+  `find . \( -name '_*' -o -name '.?*' -o -name node_modules \) -prune -o -path '*/08_vision-horizon/output/vision-horizon.md' -print`
+  (only discovery runs have an `08`)
+- Reference: `_shared/product-context.md` — the product, and the key partner for the readout
+- Reference: `_shared/decision-log.md`
 - **Do NOT load:** the runs' intermediate stages. If the `08` outputs don't carry the argument,
   fix them there rather than reaching back through the pipeline.
 

@@ -4,8 +4,9 @@ One job: turn the direction into an artefact. Resolved enough to show how the ex
 not pixel-perfect, not build-ready.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
 - Working (this run): `../03_converge/output/direction.md`
 - Working (this run): `../00_setup/output/inventory.md` (design-system assets)
 - Working (this run): `../CLAUDE.md` — run identity **and any run-specific note on this stage**

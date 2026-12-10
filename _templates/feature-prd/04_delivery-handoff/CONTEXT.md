@@ -4,9 +4,10 @@ One job: convert the feature PRD into the format the delivery tool needs. Assert
 handoff is wrong, the feature PRD is wrong — fix it there.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/delivery-target.md` — which delivery tool, where its files go, its conventions
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/delivery-target.md` — which delivery tool, where its files go, its conventions
 - Working (this run): `../02_prd/output/feature-prd.md`
 - Working (this run): `../03_review/output/review.md`
 - Working (this run): `../CLAUDE.md` — run identity

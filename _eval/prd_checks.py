@@ -30,6 +30,7 @@ VOCAB = {
 SECTIONS = {
     "out_of_scope": r"^out of scope$",
     "priorities": r"^priorities$",
+    "summary": r"^summary$",
 }
 
 PLACEHOLDER_ROW_RE = re.compile(r"^\(.*\)$")
@@ -105,7 +106,7 @@ def header_status(lines: list[str], cfg: dict) -> str:
     start, end = section_range(lines, cfg["sections"]["header"])
     for _, header, row in table_rows(lines, start, end):
         for pair in (header, [pd.clean(c) for c in row]):
-            if len(pair) >= 2 and re.match(r"^status$", pd.clean(pair[0]), re.I):
+            if len(pair) >= 2 and re.match(r"^(doc )?status$", pd.clean(pair[0]), re.I):
                 return pd.clean(pair[1])
     return ""
 
@@ -260,8 +261,9 @@ def check_requirements(lines: list[str], cfg: dict, allowed: dict[str, list[str]
                 and priority not in allowed["priority"]:
             out.append(Issue("prd.vocab", f"{rid}: priority `{priority or '(empty)'}` is not a "
                              "house priority", i + 1, "Allowed: " + ", ".join(allowed["priority"])))
-        ref = row.get("ref", "")
-        for issue in ref_problems(ref, titles):
+        if "ref" not in row:
+            continue  # a release PRD (v2) traces by its Flow column, not by Ref
+        for issue in ref_problems(row["ref"], titles):
             out.append(Issue("prd.br-ref", f"{rid}: {issue}", i + 1,
                              "Ref cites a heading in this PRD, verbatim; a table row adds "
                              "` / <row id>`."))
@@ -315,13 +317,15 @@ def check_authoring(lines: list[str]) -> list[Issue]:
     """Template text that should have been deleted before the PRD was called Ready."""
     out = []
     skip = fenced(lines)
+    s_start, s_end = section_range(lines, SECTIONS["summary"])  # v2: its italic summary line is content
     for i, line in enumerate(lines):
         if i in skip:
             continue
         text = CODE_SPAN_RE.sub("", line)
         if re.search(r"authoring rules?", text, re.I) and text.strip().upper() == text.strip():
             out.append(Issue("prd.authoring-left", "an AUTHORING RULES block survives", i + 1))
-        elif ITALIC_LINE_RE.match(line) and not line.lstrip().startswith("|"):
+        elif ITALIC_LINE_RE.match(line) and not line.lstrip().startswith("|") \
+                and not s_start <= i < s_end:
             out.append(Issue("prd.authoring-left",
                              f"italic instruction line: {pd.clean(line)[:80]}", i + 1))
         elif ANGLE_RE.search(text):

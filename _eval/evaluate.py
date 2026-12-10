@@ -34,6 +34,7 @@ import local as local_mod  # noqa: E402
 import manifest as manifest_mod  # noqa: E402
 import prd_digest as prd_digest_mod  # noqa: E402  (process tool; the eval only checks its output)
 import prd_checks as prd_checks_mod  # noqa: E402
+import runs as runs_mod  # noqa: E402  (finds runs at any depth)
 import ledger as ledger_mod  # noqa: E402  (process tool; the eval only reports what it logged)
 
 EVAL_DIR = Path(__file__).resolve().parent
@@ -41,7 +42,7 @@ ROOT = EVAL_DIR.parent
 REPORT_DIR = EVAL_DIR / "report"
 SCRATCH = ROOT / "_eval-scratch"
 
-STAGE_RE = re.compile(r"^\d{2}_[a-z0-9-]+$")
+STAGE_RE = re.compile(r"^\d{2}[a-z]?_[a-z0-9-]+$")
 RUN_RE = re.compile(r"^\d+-[a-z0-9-]+$")
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 OUTFILE_RE = re.compile(r"[A-Za-z0-9_.<>/-]+\.(?:md|ya?ml|html)$")
@@ -205,6 +206,49 @@ def upstream_of(run: Path) -> str:
     return value.removeprefix("./")
 
 
+def merge_spec(base: dict, local: dict) -> dict:
+    """checks.local.json over checks.json: objects merge key by key, lists extend, values replace."""
+    out = dict(base)
+    for k, v in local.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = merge_spec(out[k], v)
+        elif isinstance(v, list) and isinstance(out.get(k), list):
+            out[k] = out[k] + [x for x in v if x not in out[k]]
+        else:
+            out[k] = v
+    return out
+
+
+def load_spec(eval_dir: Path) -> dict:
+    """checks.json (the engine's), then the instance's optional checks.local.json over it."""
+    spec = json.loads(read(eval_dir / "checks.json") or "{}")
+    local = eval_dir / "checks.local.json"
+    return merge_spec(spec, json.loads(read(local) or "{}")) if spec and local.is_file() else spec
+
+
+def selftest() -> int:
+    """`./eval selftest`: the checks.local.json merge, and run discovery (_tools/runs.py)."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        (d / "checks.json").write_text(json.dumps({
+            "pipelines": {"discovery": {"behaviour_stages": ["01_frame"]}},
+            "placeholder_tokens": ["<fill>"], "severities": {"a": "fail"}}))
+        assert load_spec(d)["placeholder_tokens"] == ["<fill>"]  # no local file: engine spec as is
+        (d / "checks.local.json").write_text(json.dumps({
+            "pipelines": {"house-review": {"canonical_outputs": {"01_read": ["notes.md"]}},
+                          "discovery": {"behaviour_stages": ["02_explore"]}},
+            "placeholder_tokens": ["<fill>", "TBD"], "severities": {"a": "warn"}}))
+        spec = load_spec(d)
+        assert set(spec["pipelines"]) == {"discovery", "house-review"}  # registered: no unregistered
+        assert spec["pipelines"]["discovery"]["behaviour_stages"] == ["01_frame", "02_explore"]
+        assert spec["placeholder_tokens"] == ["<fill>", "TBD"]
+        assert spec["severities"] == {"a": "warn"}
+    print("eval selftest ok")
+    runs_mod.selftest()
+    return 0
+
+
 def all_terminal_folders(spec: dict) -> list[str]:
     seen: list[str] = []
     for p in spec.get("pipelines", {}).values():
@@ -213,9 +257,13 @@ def all_terminal_folders(spec: dict) -> list[str]:
 
 
 def runs() -> list[Path]:
-    return sorted(p for p in ROOT.iterdir()
-                  if p.is_dir() and RUN_RE.match(p.name)
-                  and any(c.is_dir() and STAGE_RE.match(c.name) for c in p.iterdir()))
+    """Every run in the workspace, at any depth (rule in _tools/runs.py)."""
+    return runs_mod.runs(ROOT)
+
+
+def input_path(stage_dir: Path, token: str) -> Path:
+    """Where a contract path points: `_shared/` from the workspace root, anything else from the stage."""
+    return ROOT / token if token.startswith("_shared/") else stage_dir / token
 
 
 def stages_of(run: Path) -> list[str]:
@@ -387,10 +435,10 @@ def check_identity(r: Results, run: Path) -> None:
     upstream = upstream_of(run)
     if upstream:
         target = ROOT / upstream
-        up_run = ROOT / upstream.split("/")[0]
+        up_run = runs_mod.find_run(upstream, ROOT, quiet=True)
         if target.is_file():
             r.ok("identity.upstream-missing")
-        elif up_run.is_dir() and up_run != run:
+        elif up_run and up_run != run:
             r.add("identity.upstream-not-run",
                   f"Upstream {upstream} does not exist yet — that stage has not run",
                   scope=run.name, file=rel(path), line=find_line(text, "Upstream:"))
@@ -398,7 +446,8 @@ def check_identity(r: Results, run: Path) -> None:
             r.add("identity.upstream-missing",
                   f"Upstream {upstream} does not resolve — no such run or file",
                   scope=run.name, file=rel(path), line=find_line(text, "Upstream:"),
-                  detail="Upstream is workspace-relative, e.g. `03-checkout-release/04_prd/output/prd.md`.")
+                  detail="Upstream is from the workspace root, e.g. "
+                         "`03-checkout-release/04_prd/output/prd.md`.")
 
     heading = r.spec["empty_promise_heading"]
     secs = sections(text)
@@ -451,10 +500,9 @@ def check_pipeline_table(r: Results, run: Path, canonical: dict) -> None:
 def check_stage_contract(r: Results, run: Path, stage: str, canonical: dict,
                          tmpl_stages: list[str], base: Path | None = None) -> None:
     """
-    `base` is where the contract's relative paths resolve from. A run sits at the workspace root, so
-    for a run it is the run itself. A template sits one level deeper, in _templates/, but its
-    contracts are written for the place they will be copied to — so it is checked as if it were a
-    run at the root.
+    `base` is where the contract's `../` paths resolve from. For a run it is the run itself. A
+    template sits in _templates/, but its contracts are written for the place they will be copied
+    to, so it is checked as if it were a run. `_shared/` paths are always from the workspace root.
     """
     base = base or run
     scope = f"{run.name} / {stage}" if base == run else f"_templates/{run.name} / {stage}"
@@ -496,14 +544,14 @@ def check_stage_contract(r: Results, run: Path, stage: str, canonical: dict,
             continue
         if not token.startswith(("../", "_shared/")):
             continue
-        target = (base / stage / token).resolve()
+        target = input_path(base / stage, token).resolve()
         if base != run and target.is_relative_to(base.resolve()):
             target = run / target.relative_to(base.resolve())  # inside the template itself
         if target.exists():
             r.ok("contract.input-unresolved")
             continue
         # a missing output file is normal; a missing stage folder is not
-        m = re.match(r"\.\./(\d{2}_[a-z0-9-]+)/", token)
+        m = re.match(r"\.\./(\d{2}[a-z]?_[a-z0-9-]+)/", token)
         if m:
             if m.group(1) not in tmpl_stages:
                 r.add("contract.input-stage-missing",
@@ -533,7 +581,7 @@ def check_stage_contract(r: Results, run: Path, stage: str, canonical: dict,
 
     # downstream agreement: an input citing another stage's output must use that stage's real filename
     for token in named:
-        m = re.match(r"\.\./(\d{2}_[a-z0-9-]+)/output/([A-Za-z0-9_.-]+\.[a-z]+)$", token)
+        m = re.match(r"\.\./(\d{2}[a-z]?_[a-z0-9-]+)/output/([A-Za-z0-9_.-]+\.[a-z]+)$", token)
         if not m:
             continue
         up_stage, filename = m.group(1), m.group(2)
@@ -554,9 +602,9 @@ def check_stage_contract(r: Results, run: Path, stage: str, canonical: dict,
         return
     line_no, out_body = secs[outputs_key]
     # a declared output is a filename this stage writes into its own output/ folder.
-    # "../" paths are shared-layer appends; "." paths are destinations in another repo.
+    # "_shared/" and "../" paths are shared-layer appends; "." paths are destinations in another repo.
     declared = sorted({t for t in BACKTICK_RE.findall(out_body)
-                       if OUTFILE_RE.match(t) and not t.startswith(("../", "."))})
+                       if OUTFILE_RE.match(t) and not t.startswith(("_shared/", "../", "."))})
 
     if not declared:
         r.add("contract.no-output-declared",
@@ -611,7 +659,7 @@ def check_order(r: Results, run: Path, stage: str, canonical: dict) -> None:
                                   if h.lower().startswith("inputs")), ""))
     missing = []
     for token in named:
-        m = re.match(r"\.\./(\d{2}_[a-z0-9-]+)/output/([A-Za-z0-9_.-]+\.[a-z]+)$", token)
+        m = re.match(r"\.\./(\d{2}[a-z]?_[a-z0-9-]+)/output/([A-Za-z0-9_.-]+\.[a-z]+)$", token)
         if m and not (run / stage / token).exists():
             if "if complete" in text.split(token)[0].splitlines()[-1].lower():
                 continue
@@ -627,8 +675,10 @@ def check_order(r: Results, run: Path, stage: str, canonical: dict) -> None:
 
 
 def check_terminals(r: Results) -> None:
+    """A terminal folder is found by its name, wherever the workspace keeps it."""
+    found = {p.name: p for p in runs_mod.terminal_folders(ROOT)}
     for name in all_terminal_folders(r.spec):
-        folder = ROOT / name
+        folder = found.get(name, ROOT / name)
         if not folder.is_dir():
             r.add("run.stage-missing", f"terminal folder missing: {name}",
                   scope="workspace", file=name)
@@ -638,7 +688,7 @@ def check_terminals(r: Results) -> None:
                 r.ok("walk.entrypoint-missing")
             else:
                 r.add("walk.entrypoint-missing", f"{name} has no {required}",
-                      scope=name, file=f"{name}/{required}")
+                      scope=name, file=rel(folder / required))
 
 
 def check_engine_manifest(r: Results) -> None:
@@ -658,7 +708,7 @@ def check_engine_manifest(r: Results) -> None:
 
 # ───────────────────────────────────────────────────────────── lineage
 
-UPSTREAM_OUTPUT_RE = re.compile(r"^\.\./(\d{2}_[a-z0-9-]+)/output/([A-Za-z0-9_.-]+\.[a-z]+)$")
+UPSTREAM_OUTPUT_RE = re.compile(r"^\.\./(\d{2}[a-z]?_[a-z0-9-]+)/output/([A-Za-z0-9_.-]+\.[a-z]+)$")
 MTIME_SLACK = 2.0  # seconds; a checkout writes files in some order, so near-ties are not evidence
 
 
@@ -827,6 +877,35 @@ def run_structure(r: Results, accept: list[str] | None = None) -> None:
     check_prd_digests(r)
     check_lineage(r, accept or [])
     check_ledger(r)
+    check_writing(r)
+
+
+def check_writing(r: Results) -> None:
+    """writing.long-sentence: reader-facing outputs follow _shared/writing-style.md."""
+    cfg = r.spec.get("writing", {})
+    limit = cfg.get("max_sentence_words", 25)
+    for run in runs():
+        pipeline = pipeline_of(run, r.spec)
+        for relfile in cfg.get("reader_facing", {}).get(pipeline, []):
+            f = run / relfile
+            if not f.exists():
+                continue
+            text = re.sub(r"```.*?```", "", read(f), flags=re.S)
+            long_ones = []
+            for line in text.splitlines():
+                if line.lstrip().startswith(("|", "#", "-->")):
+                    continue
+                line = re.sub(r"`[^`]*`|\[([^\]]*)\]\([^)]*\)", r"\1", line)
+                for sent in re.split(r"(?<=[.!?:;])\s+", line):
+                    if len(sent.split()) > limit:
+                        long_ones.append(sent.strip())
+            if long_ones:
+                r.add("writing.long-sentence",
+                      f"{len(long_ones)} sentence(s) over {limit} words in {f.name}",
+                      scope=run.name, file=rel(f),
+                      detail="First: " + long_ones[0][:160] + " (see _shared/writing-style.md)")
+            else:
+                r.ok("writing.long-sentence")
 
 
 def check_prd_digests(r: Results) -> None:
@@ -836,18 +915,21 @@ def check_prd_digests(r: Results) -> None:
     so a parser change that alters the output is caught. Making the digest is `./digest`, not this.
     """
     cfg = prd_digest_mod.config()
-    fixture = ROOT / r.spec.get("prd_digest_fixture", "")
-    if r.spec.get("prd_digest_fixture") and (fixture / "prd.md").is_file() \
-            and (fixture / "expected-digest.md").is_file():
-        got = prd_digest_mod.build(read(fixture / "prd.md"), prd_digest_mod.load_config(house=False))
+    # the generic fixture is read without the house block; the house fixture (v2 shape) with it
+    for key, house in (("prd_digest_fixture", False), ("prd_digest_fixture_house", True)):
+        fixture = ROOT / r.spec.get(key, "")
+        if not (r.spec.get(key) and (fixture / "prd.md").is_file()
+                and (fixture / "expected-digest.md").is_file()):
+            continue
+        got = prd_digest_mod.build(read(fixture / "prd.md"), prd_digest_mod.load_config(house=house))
         if norm(got) == norm(read(fixture / "expected-digest.md")):
             r.ok("prd.digest-fixture")
         else:
             r.add("prd.digest-fixture", "the digest of the synthetic fixture PRD no longer matches "
                   "expected-digest.md", file=rel(fixture),
-                  detail="The parser changed. If the new output is right, regenerate it: "
-                         f"./digest --file {rel(fixture / 'prd.md')} --generic "
-                         f"--out {rel(fixture / 'expected-digest.md')}")
+                  detail="The parser or the house block changed. If the new output is right, "
+                         f"regenerate it: ./digest --file {rel(fixture / 'prd.md')}"
+                         f"{'' if house else ' --generic'} --out {rel(fixture / 'expected-digest.md')}")
 
     for run in runs():
         src = run / cfg["stage"] / "output" / cfg["source"]
@@ -1208,7 +1290,7 @@ def run_behaviour(r: Results, requested: list[str], do_grade: bool, timeout: int
             leaf = Path(token).name
             if not leaf.endswith(".md"):
                 continue
-            if not (SCRATCH / stage / token).exists():
+            if not input_path(SCRATCH / stage, token).exists():
                 continue
             if any(leaf in x for x in reads):
                 r.ok("behaviour.input-not-read")
@@ -1332,7 +1414,7 @@ def run_legibility(r: Results, requested: list[str], keep: bool) -> None:
         # inputs findable?
         for token in named:
             leaf = Path(token).name
-            if not leaf.endswith(".md") or not (SCRATCH / stage / token).exists():
+            if not leaf.endswith(".md") or not input_path(SCRATCH / stage, token).exists():
                 continue
             if any(leaf in x for x in res["reads"]):
                 r.ok("legibility.input-not-read")
@@ -1711,7 +1793,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         prog="eval", description="Evaluate the pipeline workspace.")
     ap.add_argument("layer", nargs="?", default="structure",
-                    choices=["structure", "legibility", "behaviour", "all", "doctor", "prd"],
+                    choices=["structure", "legibility", "behaviour", "all", "doctor", "prd", "selftest"],
                     help="structure (free) · legibility (local model, free) · "
                          "behaviour (costs tokens) · all · doctor (check the local model) · "
                          "prd (free checks on PRD content)")
@@ -1739,7 +1821,10 @@ def main() -> int:
     ap.add_argument("--quiet", action="store_true", help="report only, no terminal summary")
     args = ap.parse_args()
 
-    spec = json.loads(read(EVAL_DIR / "checks.json") or "{}")
+    if args.layer == "selftest":
+        return selftest()
+
+    spec = load_spec(EVAL_DIR)
     if not spec:
         print("cannot read _eval/checks.json", file=sys.stderr)
         return 2
@@ -1755,7 +1840,7 @@ def main() -> int:
     if args.layer == "prd":
         only = None
         if args.run:
-            only = prd_digest_mod.find_run(args.run)
+            only = runs_mod.find_run(args.run, ROOT)
             if only is None:
                 print(f"no run matches '{args.run}'", file=sys.stderr)
                 return 2

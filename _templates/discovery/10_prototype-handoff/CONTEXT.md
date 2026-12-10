@@ -1,7 +1,7 @@
 # 10_prototype-handoff — convert this run's position into a brief the prototyping tool can build
 
 One job: produce the instructions that let the prototyping tool named in
-`../../_shared/prototype-target.md` stand up a look-and-feel UI of this run's vision, without anyone
+`_shared/prototype-target.md` stand up a look-and-feel UI of this run's vision, without anyone
 re-deriving the vision from scratch.
 
 **Optional stage.** Run it when the position needs to be seen to be argued with — which is most of
@@ -48,9 +48,10 @@ This step exists so the stage stays reusable across every run: the questions abo
 run to run, only the answers do.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/prototype-target.md` — which tool, where its docs live, its brief
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/prototype-target.md` — which tool, where its docs live, its brief
   format, and the conventions the steps below apply "per the target"
 - Working: `../08_vision-horizon/output/vision-horizon.md` — the bet, and the Now/Next/Later chain
 - Working: `../CLAUDE.md` — sphere of influence, which bounds what surfaces this run may propose

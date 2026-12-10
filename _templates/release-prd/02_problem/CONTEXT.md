@@ -3,10 +3,11 @@
 One job: one problem statement, with the evidence behind it and the metric it moves.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/product-context.md`
-- Reference: `../../_shared/prd-principles.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/product-context.md`
+- Reference: `_shared/prd-principles.md`
 - Working (this run): `../01_synthesis/output/synthesis.md`
 - Working (this run): `../CLAUDE.md` — run identity
 - **Do NOT load:** `../03_scope/` onward.

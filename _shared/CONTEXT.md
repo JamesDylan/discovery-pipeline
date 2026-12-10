@@ -16,6 +16,7 @@ discovery run.
 | `accelerator-brief.md` | The source brief — method, dates, roles, problem spaces, playback questions | `discovery/00_setup`, `discovery/06_playback` |
 | `timeline.md` | Hard dates for this cycle | As needed |
 | `report-design-system.md` | The visual contract for every report this workspace renders | `09_report`, `100-report` |
+| `deck-style.md` *(optional; the instance adds it)* | Colours and fonts for the playback deck. Font files go in `fonts/` as `<face>.woff2`. Missing = `report-design-system.md` | `discovery/06_playback` |
 | `report-content-schema.md` | The report's slot map and stage→block mapping | `09_report`, `100-report` |
 | `prototype-target.md` | Which prototyping tool the handoffs brief, and its conventions. Blank = brief a human designer | `discovery/10_prototype-handoff`, `101-prototype-handoff` |
 | `prd-principles.md` | Tests a PRD must pass, and failure modes | `release-prd/02_problem`, `release-prd/03_scope`, `feature-prd/01_behaviour` |
@@ -27,6 +28,17 @@ discovery run.
 `delivery-target.md` ship blank: fill them for your organisation. `prd-principles.md`, `prd-template.md`
 and `feature-prd-template.md` ship as generic starters: replace them with your own. The two `report-*` files are part of the method and
 work as shipped — change them only if you want a different report look.
+
+## Where new runs go
+
+Runs folder:
+
+`new` puts each new run in the folder this line names, as a path from the workspace root (for
+example `runs`). Blank or missing: the workspace root. A pipeline's `_templates/<pipeline>/CLAUDE.md`
+may carry its own `Runs folder:` line, which wins for that pipeline; a `Runs folder for <pipeline>:`
+line here wins over both. A `<name>` segment (e.g. `projects/<project>`) is filled per run: `new`
+uses what the person said or asks which one. Runs and terminal folders are
+found by name at any depth, so moving them later breaks nothing.
 
 ## Rules
 

@@ -3,9 +3,10 @@
 One job: one direction, with the trade-off owned rather than hidden.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/vision-principles.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/vision-principles.md`
 - Working (this run): `../02_explore/output/options.md`
 - Working (this run): `../01_frame/output/frame.md`
 - Working (this run): `../CLAUDE.md` — run identity **and any run-specific note on this stage**
@@ -34,7 +35,7 @@ One job: one direction, with the trade-off owned rather than hidden.
 ## Outputs
 - `direction.md` → `output/` — chosen direction, why, what was rejected and why, the trade-off
   stated plainly, reversal conditions
-- Append the call to `../../_shared/decision-log.md`
+- Append the call to `_shared/decision-log.md`
 
 ## Human check
 Read the trade-off sentence to someone who wasn't in the room. If they don't wince slightly, it

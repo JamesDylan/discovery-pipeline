@@ -31,7 +31,10 @@
           "pressure-test.md"
         ],
         "06_playback": [
-          "playback.md"
+          "playback.md",
+          "playback-deck.html",
+          "deck-link.md",
+          "deck.md"
         ],
         "07_engineering-refinement": [
           "solution-scope.md"
@@ -139,12 +142,14 @@
     "README.md",
     "_shared/CONTEXT.md",
     "_shared/operating-principles.md",
-    "_shared/house-view.md"
+    "_shared/house-view.md",
+    "_shared/writing-style.md"
   ],
   "_entrypoints_comment": "Each pipeline's _templates/<pipeline>/CLAUDE.md and CONTEXT.md are checked automatically.",
   "always_loaded": [
     "_shared/operating-principles.md",
-    "_shared/house-view.md"
+    "_shared/house-view.md",
+    "_shared/writing-style.md"
   ],
   "case_roots": [
     "_eval/fixtures",
@@ -165,7 +170,7 @@
     "TODO",
     "TBC"
   ],
-  "empty_promise_heading": "Run-specific notes by stage",
+  "empty_promise_heading": "Anything else the agent should know?",
   "external_path_prefixes": [
     "~",
     "Tools/",
@@ -242,6 +247,7 @@
     "behaviour.rubric": "fail",
     "behaviour.error": "fail",
     "behaviour.rubric-ungraded": "info",
+    "writing.long-sentence": "warn",
     "legibility.output-missing": "warn",
     "legibility.output-thin": "warn",
     "legibility.forbidden-read": "warn",
@@ -250,6 +256,15 @@
     "legibility.stalled": "warn",
     "legibility.error": "info",
     "legibility.ok": "info"
+  },
+  "writing": {
+    "_comment": "writing.long-sentence: sentences over max_sentence_words in each pipeline's reader-facing outputs (rules in _shared/writing-style.md). Add a new final-output stage here.",
+    "max_sentence_words": 25,
+    "reader_facing": {
+      "release-prd": ["04_prd/output/prd.md"],
+      "feature-prd": ["02_prd/output/feature-prd.md"],
+      "discovery": ["03_converge/output/direction.md", "08_vision-horizon/output/vision-horizon.md"]
+    }
   },
   "ignore": {
     "_comment": "Check IDs listed here are recorded but never fail the exit code. Use for known, accepted deviations.",

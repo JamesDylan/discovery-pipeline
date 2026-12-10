@@ -9,10 +9,11 @@ The Accelerator brief produces a decision-ready direction for the next 1–3 mon
 believes about whether the product has a direction. This stage closes that gap.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/vision-principles.md` — the six tests and five failure modes
-- Reference: `../../_shared/product-context.md` (the Competitive / positioning context section)
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/vision-principles.md` — the six tests and five failure modes
+- Reference: `_shared/product-context.md` (the Competitive / positioning context section)
 - Working (this run): `../03_converge/output/direction.md`
 - Working (this run): `../CLAUDE.md` (sphere of influence — the boundary of this claim)
 - Working (this run, if complete): `../07_engineering-refinement/output/solution-scope.md`

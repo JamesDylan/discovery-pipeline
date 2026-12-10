@@ -22,15 +22,16 @@ A run-level report that quietly widens into a claim about the whole product is t
 failure. That wider claim is `100-report`'s job, and only after `99` has done the synthesis.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/report-design-system.md` — the visual contract. Non-negotiable.
-- Reference: `../../_shared/report-content-schema.md` — the slot map and stage→block mapping
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/report-design-system.md` — the visual contract. Non-negotiable.
+- Reference: `_shared/report-content-schema.md` — the slot map and stage→block mapping
 - Working: `../08_vision-horizon/output/vision-horizon.md` — **the source. `<source>` in the schema.**
 - Working: `../CLAUDE.md` — sphere of influence, which bounds the claim
 - Working: `../03_converge/output/direction.md` — for the trade-offs and the "where we stall" blocks
 - Working: `../05_pressure-test/output/` — for the caveats section and the stats
-- Working: `../../_shared/decision-log.md` — for the method note
+- Working: `_shared/decision-log.md` — for the method note
 
 ## Process
 1. **Fill the schema first, in a file.** Produce `content.yaml` before writing a line of HTML. Every

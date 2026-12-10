@@ -29,6 +29,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import runs as runs_mod  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "_eval" / "ledger.jsonl"
 SNAPSHOT = ".snapshot.json"
@@ -50,8 +53,13 @@ def edit_ratio(before: dict[str, str], after: dict[str, str]) -> float:
     return round(1 - sm.ratio(), 3)
 
 
+def run_dir_named(run: str) -> Path:
+    """A run by path, folder name, number or unique partial name, at any depth (see runs.py)."""
+    return runs_mod.find_run(run, ROOT) or ROOT / run
+
+
 def stage_dir(run: str, stage: str) -> Path:
-    path = (ROOT / run / stage).resolve()
+    path = (run_dir_named(run) / stage).resolve()
     if ROOT not in path.parents or not path.is_dir():  # no paths outside the workspace
         sys.exit(f"no stage folder {run}/{stage}")
     return path

@@ -4,8 +4,9 @@ One job: a live review of the PRD that ends in decisions, not comments. This is 
 prepares it and writes it up; it never simulates the meeting.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
 - Working (this run): `../04_prd/output/prd.md`
 - Working (this run): `../03_scope/output/scope.md`
 - Working (this run): `../CLAUDE.md` — run identity

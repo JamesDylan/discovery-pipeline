@@ -3,8 +3,9 @@
 One job: generate materially different approaches. No evaluation.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
 - Working (this run): `../CLAUDE.md` — run identity **and any run-specific note on this stage**
 - Working (this run): `../01_frame/output/frame.md`
 - Working (this run): `../00_setup/output/inventory.md` (reusable patterns and assets only)
@@ -23,7 +24,7 @@ No option is judged here. If the user starts ranking, stop them.
    - Progressive (earn it over time) *vs* upfront
    - Individual *vs* network (use the org graph)
    - Product *vs* incentive *vs* policy
-2. **Mine what exists.** Existing product patterns worth extending, and analogous experiences outside travel.
+2. **Mine what exists.** Existing product patterns worth extending, and analogous experiences outside this product's domain.
    The run's `CLAUDE.md` names where to look for this problem space specifically.
 3. **Use AI to broaden, not polish.** Argue for the option the pair likes least. Ask what a
    competitor with no legacy would do. Ask what is obvious in hindsight.

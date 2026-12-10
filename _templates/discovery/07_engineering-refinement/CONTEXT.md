@@ -4,12 +4,13 @@ One job: reach a scope all three disciplines will plan against. Output was decis
 **not frozen** — iteration expected, drift not.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
 - Working (this run): `../06_playback/output/playback.md` (the decision and its conditions)
 - Working (this run): `../05_pressure-test/output/pressure-test.md` (technical questions)
 - Working (this run): `../04_make-tangible/output/artefact-notes.md`
-- Reference: `../../_shared/decision-log.md`
+- Reference: `_shared/decision-log.md`
 
 ## Definition of done (Fri 9 Oct)
 > An agreed and sufficiently resolved solution scope and design direction that Product, Design and

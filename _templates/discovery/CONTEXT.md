@@ -14,7 +14,7 @@ output before running the next stage — the next stage reads whatever you left 
 | `03_converge` | core | Make the call, own the trade-off | `direction.md` |
 | `04_make-tangible` | core | Build the artefact people react to | `artefact-notes.md` |
 | `05_pressure-test` | core | Attack it before leadership does | `pressure-test.md` |
-| `06_playback` | live | Get a real decision | `playback.md` |
+| `06_playback` | live | Show where we landed, in one deck; get a real decision | `playback-deck.html` (supporting: `playback.md`) |
 | `07_engineering-refinement` | live | Decision-ready → plan-ready | `solution-scope.md` |
 | `08_vision-horizon` | core | Lift the solution into a 12-month arc | `vision-horizon.md` |
 | `09_report` | optional | Render the argument as a stakeholder asset | `vision-report.html` |

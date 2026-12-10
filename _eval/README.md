@@ -18,7 +18,10 @@ From the workspace root:
 ./eval doctor           # check the local Ollama model, once
 ./eval legibility       # local model runs the stages — free, repeatable
 ./eval all              # everything, including the graded behavioural layer
+./eval selftest         # the eval's own self-checks: checks.local.json merge, run discovery
 ```
+
+Runs are found at any depth, wherever the workspace keeps them (the rule is in `_tools/runs.py`).
 
 Terminal gives you a verdict and the top failures. The full detail is the HTML report at
 `_eval/report/index.html` — grouped, filterable, with the file and line for every finding.
@@ -61,7 +64,7 @@ touch a contract.
 | `contract.do-not-load-conflict` | A path sits in both Inputs and "Do NOT load" — the contract contradicts itself |
 | `contract.always-loaded-missing` | A stage forgets to name `operating-principles.md` or `house-view.md` |
 | `identity.placeholder` | A run's `CLAUDE.md` still has `<fill>` in it, so every stage runs on a blank identity |
-| `identity.empty-promise` | `Run-specific notes by stage` exists but is empty, and four contracts point at it |
+| `identity.empty-promise` | `Anything else the agent should know?` exists but is empty, and four contracts point at it |
 | `shared.dangling-reference` | Something points at a `_shared/` file that isn't there |
 | `run.stage-missing` / `run.extra-stage` | Method and instance have drifted apart |
 | `drift.template` | A live run's contract was edited instead of its template — the fix dies with the run |
@@ -270,6 +273,24 @@ Almost everything lives in **`checks.json`**, not in code:
 - `local` — Ollama settings: `base_url`, `model`, `grader_model`, `num_ctx`, `max_turns`,
   `timeout`, and the `prefer` list the doctor picks from. `./eval doctor` writes `model` for you.
 
+**Instance additions go in `checks.local.json`**, never in `checks.json`. `checks.json` is
+engine-owned: a pull overwrites it. The optional, instance-owned `_eval/checks.local.json` is merged
+over it: objects merge key by key, lists are extended, plain values replace. Use it to register the
+instance's own pipelines (their templates sit in `_templates/<name>/` beside the engine's), extra
+canonical or behaviour outputs, placeholder tokens, fixtures and severities. A pipeline registered
+only there counts as registered. For example:
+
+```json
+{ "pipelines": { "house-review": { "canonical_outputs": { "01_read": ["notes.md"] },
+                                   "optional_stages": [], "terminal_folders": [],
+                                   "behaviour_stages": [] } },
+  "placeholder_tokens": ["TBD"] }
+```
+
+**Instances never run `python3 _eval/manifest.py build`.** It would list instance-only files as
+engine-owned, and the next pull would overwrite or delete them. Only the engine repo builds the
+manifest.
+
 **Rubrics** are plain markdown in `rubrics/<pipeline>/`. Drop in `rubrics/discovery/05_pressure-test.md` and that stage
 becomes gradeable; no code change. Write criteria as numbered, individually falsifiable items with
 an explicit fail condition — the grader is told to be strict, and vague criteria produce vague
@@ -301,7 +322,8 @@ _eval/
   evaluate.py        the engine. Stdlib only, no dependencies
   prd_checks.py      ./eval prd: free checks on PRD content
   local.py           Ollama client, rubric routing, the legibility agent loop
-  checks.json        what is enforced. Edit this, not the code
+  checks.json        what is enforced. Edit this, not the code (engine-owned)
+  checks.local.json  instance only, optional: merged over checks.json. See "Changing what it enforces"
   rubrics/<pipeline>/          one markdown rubric per gradeable stage, criteria tagged {local} or not
   fixtures/<pipeline>/
     run/CLAUDE.md              the fixture run identity — a problem space no live run uses

@@ -16,13 +16,13 @@ This is a **rendering** stage, not a writing stage. If the argument is wrong, fi
 gets asserted here.
 
 ## Inputs
-- Reference (every run): `../_shared/operating-principles.md`
-- Reference (every run): `../_shared/house-view.md`
-- Reference: `../_shared/report-design-system.md` — the visual contract. Non-negotiable.
-- Reference: `../_shared/report-content-schema.md` — the slot map and stage→block mapping
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference: `_shared/report-design-system.md` — the visual contract. Non-negotiable.
+- Reference: `_shared/report-content-schema.md` — the slot map and stage→block mapping
 - Working: `../99-vision-synthesis/output/12-month-vision.md` — **the source.**
-- Working: `../_shared/product-context.md` — for the "what changed" section and the hero stats
-- Working: `../_shared/decision-log.md` — for the caveats section and the method note
+- Working: `_shared/product-context.md` — for the "what changed" section and the hero stats
+- Working: `_shared/decision-log.md` — for the caveats section and the method note
 - **Do NOT load:** the runs' intermediate stages. Reach back and this becomes a rewrite. If the
   synthesis output doesn't carry the argument, fix it in `99`.
 

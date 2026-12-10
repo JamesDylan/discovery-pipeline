@@ -28,8 +28,12 @@ NN-<slug>/                a run: one pipeline's stages, own CLAUDE.md (identity)
 99-, 100-, 101-           terminal folders: combine or render runs of one pipeline
 ```
 
+That is the default layout. A workspace may keep runs and terminal folders in any folders it
+likes (`Runs folder:` in `_shared/CONTEXT.md`); they are found by name at any depth.
+
 Each run is self-contained. Runs share nothing except `_shared/` — and, when a run names one, the
-`Upstream:` file it builds on. Method and instance live apart: change the method in
+`Upstream:` file it builds on. Pipelines run in any order: a run
+uses its upstream if it has one, and never waits for one. Method and instance live apart: change the method in
 `_templates/<pipeline>/`, never by editing a live run.
 
 ## How runs connect

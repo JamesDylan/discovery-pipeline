@@ -25,6 +25,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "_tools"))
+import runs as runs_mod  # noqa: E402  (this engine's own copy, also when installing)
+
 MANIFEST = "engine.manifest"
 
 # Engine-owned paths. A trailing "/" means every file under it.
@@ -54,7 +57,8 @@ OWNED = [
 ]
 
 # Never part of the engine, even under an owned folder.
-EXCLUDE_PREFIXES = ["_eval/report/", "_eval/cases/", "_eval/lineage.json", "_eval/ledger.jsonl"]
+EXCLUDE_PREFIXES = ["_eval/report/", "_eval/cases/", "_eval/lineage.json", "_eval/ledger.jsonl",
+                    "_eval/checks.local.json"]
 EXCLUDE_NAMES = {".DS_Store", "__pycache__"}
 
 # Starter files: the instance fills these in and owns them from then on.
@@ -128,12 +132,23 @@ def build(root: Path, version: str = "") -> Path:
     return out
 
 
+def located(root: Path, rel: str) -> Path:
+    """Where an owned file is in this workspace. A terminal folder (`99-…`) may have been moved
+    to any depth; it is found by its folder name. Everything else sits at its engine path."""
+    p = root / rel
+    first, _, rest = rel.partition("/")
+    if p.exists() or not rest or not runs_mod.NUMBERED.match(first):
+        return p
+    moved = [f for f in runs_mod.numbered_folders(root) if f.name == first]
+    return moved[0] / rest if len(moved) == 1 else p
+
+
 def check(root: Path) -> list[tuple[str, str]]:
     """[(path, problem)] for every engine-owned file that no longer matches the manifest."""
     _, owned, _ = read_manifest(root)
     problems = []
     for rel, digest in owned.items():
-        p = root / rel
+        p = located(root, rel)
         if not p.is_file():
             problems.append((rel, "deleted"))
         elif sha(p) != digest:
@@ -174,7 +189,7 @@ def install(src: Path, dst: Path, force: bool = False) -> int:
 
     added = changed = removed = seeded = 0
     for rel in new_owned:
-        s, d = src / rel, dst / rel
+        s, d = src / rel, located(dst, rel)
         if d.is_file() and sha(d) == sha(s):
             continue
         added += not d.exists()
@@ -182,12 +197,15 @@ def install(src: Path, dst: Path, force: bool = False) -> int:
         d.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(s, d)
 
-    # files the old engine owned and the new one dropped: delete them, so removals propagate
+    # files the old engine owned and the new one dropped: delete them, so removals propagate.
+    # An old path may name a file the new engine still owns under another path (a moved terminal folder).
+    kept = {located(dst, rel) for rel in new_owned}
     for rel in old_owned:
-        if rel not in new_owned and (dst / rel).is_file():
-            (dst / rel).unlink()
+        d = located(dst, rel)
+        if rel not in new_owned and d not in kept and d.is_file():
+            d.unlink()
             removed += 1
-            prune_empty(dst, (dst / rel).parent)
+            prune_empty(dst, d.parent)
 
     for rel in seed:
         d = dst / rel

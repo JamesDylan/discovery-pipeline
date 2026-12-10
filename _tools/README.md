@@ -46,6 +46,20 @@ A line holds metrics only, never content: date, run, pipeline, stage, engine ver
 
 `./eval` reports the counts as `ledger.edit-rate`. The ledger belongs to the instance: commit it there; the engine never ships one. Terminal folders (`99-…`) are not logged, and the last step of a run is logged only if `work` runs on that run again. `python3 _tools/ledger.py selftest` checks the ratio maths.
 
+## `runs.py` — find runs at any depth
+
+The one rule for what a run is, used by `./eval`, `./digest` and `ledger.py`. A run is a folder
+named `NN-<slug>` that holds a `CLAUDE.md` and stage folders (`NN_<name>/`). A terminal folder is a
+`NN-<slug>` folder with a `CLAUDE.md` whose name a pipeline lists under `terminal_folders` in
+`_eval/checks.json` (or `checks.local.json`). Both are found at any depth, so a workspace can keep
+them in any folders. Folders whose name starts with `_` or `.`, and `node_modules`, are skipped.
+
+```
+python3 _tools/runs.py              every run and terminal folder, one path per line
+python3 _tools/runs.py <name>       the run a name, number, partial name or path points at
+python3 _tools/runs.py selftest     flat, nested, moved terminal folder, excluded folders
+```
+
 ## `viz.py` and `links.py` — a map of the workspace
 
 A picture of which file feeds which. Use it to see a pipeline's shape, or to spot a contract that loads something it shouldn't. It changes nothing, and no stage runs it.

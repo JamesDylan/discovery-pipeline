@@ -16,5 +16,5 @@ workspace-relative path to another run's output this run builds on — often a d
 `07_engineering-refinement/output/solution-scope.md` — or `none`.
 
 Read `CONTEXT.md` for the running order. Then open the stage folder you are working and read its
-`CONTEXT.md`. Load `../_shared/operating-principles.md` and `../_shared/house-view.md` always; load
+`CONTEXT.md`. Load `_shared/operating-principles.md`, `_shared/house-view.md` and `_shared/writing-style.md` always; load
 nothing else unless the stage contract's Inputs list names it.

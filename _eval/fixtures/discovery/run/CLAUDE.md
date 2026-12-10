@@ -24,7 +24,7 @@ Do not assume visibility. A traveller who can see a credit still has no reason t
 airline that holds it. `01_frame` must establish which of the two is load-bearing before anything
 is designed against it.
 
-## Run-specific notes by stage
+## Anything else the agent should know?
 
 **`02_explore` — where to look for analogues.** Not a travel problem first. Look at gift-card and
 store-credit balances, airline miles expiry mechanics, Xero credit notes against invoices, unspent
@@ -40,5 +40,5 @@ when a company changes TMC mid-cycle.
 
 ## Route
 Read `CONTEXT.md` for the pipeline and the stage table. Then open the stage folder you are working
-and read its `CONTEXT.md`. Load `../_shared/operating-principles.md` and `../_shared/house-view.md`
+and read its `CONTEXT.md`. Load `_shared/operating-principles.md` and `_shared/house-view.md`
 always; load nothing else unless the stage contract's Inputs list names it.

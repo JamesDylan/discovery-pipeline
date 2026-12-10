@@ -43,7 +43,7 @@ the task eased. Fail if every option requires a user or admin to act.
 Every option states its underlying bet, how it works, what it assumes, and why someone smart would
 choose it. An option missing its assumption or its bet fails this criterion.
 
-**E8 — analogues mined, and from outside travel** {local}
+**E8 — analogues mined, and from outside the product's domain** {local}
 The document draws on patterns from outside the immediate domain. If the run's `CLAUDE.md` names
 analogue domains to look at, at least two are visibly used. Generic references ("like Amazon")
 without a named mechanism fail.

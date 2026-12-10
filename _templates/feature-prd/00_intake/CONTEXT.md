@@ -4,9 +4,10 @@ One job: one statement of the feature, and a list of what its upstream already d
 yet.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/product-context.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/product-context.md`
 - Working: `../CLAUDE.md` — run identity
 - Working (upstream): the `prd-digest.md` beside the file the `Upstream:` line names, not that file
   itself. First run `./digest <Upstream path>` from the workspace root; it is free and refreshes the

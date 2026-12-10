@@ -10,7 +10,7 @@ Part of the process, not the eval: agents run it as a stage step. See `_tools/RE
 
 A feature run needs the parent's IDs and the one-line meaning of each, not the whole document. The
 digest keeps one line per item: header, terms, which source wins, business rules, access, business
-requirements (no acceptance criteria), open questions, screens, features and metrics. It finds them
+requirements (no acceptance criteria), open questions, key flows, screens, features and metrics. It finds them
 by heading and by table columns, so it is not tied to one house's template.
 
 Section headings and ID patterns have generic defaults below. A house overrides them in a
@@ -29,6 +29,9 @@ import hashlib
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import runs as runs_mod  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -53,6 +56,7 @@ DEFAULTS = {
         "screens": r"screen inventory",
         "features": r"^feature (prds|index)$",
         "metrics": r"^goals",
+        "flows": r"^key flows$",
     },
     "header_fields": r"\b(id|version|status|date)\b",
     "closed_statuses": r"^(closed|answered|resolved|n/?a)$",
@@ -263,7 +267,8 @@ def part_requirements(lines: list[str], cfg: dict) -> list[str]:
     id_rx = re.compile(rf"^{cfg['id_patterns']['requirement']}$")
     out, last_group = [], None
     for heading, header, rows in tables(section(lines, cfg["sections"]["requirements"])):
-        req, pri = column(header, r"requirement"), column(header, r"priority")
+        req, pri, notes = column(header, r"requirement"), column(header, r"priority"), \
+            column(header, r"^notes$")
         if req < 0:
             continue
         group = re.sub(r"^group:\s*", "", heading, flags=re.I)
@@ -281,7 +286,11 @@ def part_requirements(lines: list[str], cfg: dict) -> list[str]:
                 out.append(f"- {rid} → {text[1:-1].replace(' — release split', '')}")
             else:
                 priority = cell_at(row, pri)
-                out.append(f"- {rid}{' ' + priority if priority else ''}: {text}")
+                # v2 marks a row not built here in Notes: "Withheld until Q2 is answered"
+                held = re.search(r"\b(?:Withheld until|Deferred to|Carried to)\b[^.]*",
+                                 cell_at(row, notes))
+                out.append(f"- {rid}{' ' + priority if priority else ''}: {text}"
+                           + (f" ({held.group(0)})" if held else ""))
     return ["## Business requirements"] + out if out else []
 
 
@@ -308,6 +317,23 @@ def part_questions(lines: list[str], cfg: dict) -> list[str]:
     return ["## Open questions"] + out if out else []
 
 
+def part_flows(lines: list[str], cfg: dict) -> list[str]:
+    """The Key Flows overview table: one line per flow, so intakes can cite flow numbers."""
+    out = []
+    for _, header, rows in tables(section(lines, cfg["sections"]["flows"])):
+        no, flow, what = column(header, r"^(no\.?|#)$"), column(header, r"^flow$"), \
+            column(header, r"change")
+        if no < 0 or flow < 0:
+            continue
+        for row in rows:
+            if cell_at(row, flow) and not cell_at(row, flow).startswith("<"):
+                change = cell_at(row, what)
+                out.append(f"- {cell_at(row, no)}. {cell_at(row, flow)}"
+                           + (f": {change}" if change else ""))
+        break  # only the overview; each flow's step table is not digested
+    return ["## Key flows"] + out if out else []
+
+
 def part_screens(lines: list[str], cfg: dict) -> list[str]:
     out = []
     for _, header, rows in tables(section(lines, cfg["sections"]["screens"])):
@@ -327,15 +353,21 @@ def part_features(lines: list[str], cfg: dict) -> list[str]:
     id_rx = re.compile(rf"^{cfg['id_patterns']['feature']}$")
     out = []
     for _, header, rows in tables(section(lines, cfg["sections"]["features"])):
-        name, own = column(header, r"feature"), column(header, r"question")
+        name, own, what = column(header, r"feature"), column(header, r"question"), \
+            column(header, r"^what it does$")
         if name < 0:
             continue
         for row in rows:
-            fid = cell_at(row, 0)
+            fid, label = cell_at(row, 0), cell_at(row, name)
             if not id_rx.match(fid):
-                continue
+                # the ID can start the Feature cell instead: "F1 `hr-connect`"
+                m = re.match(rf"^({cfg['id_patterns']['feature']})\s+(.*)", label)
+                if not m:
+                    continue
+                fid, label = m.group(1), m.group(2)
             questions = cell_at(row, own)
-            out.append(f"- {fid} {cell_at(row, name)}"
+            does = cell_at(row, what)
+            out.append(f"- {fid} {label}" + (f": {does}" if does else "")
                        + (f". Own questions: {questions}" if questions else ""))
     return ["## Features"] + out if out else []
 
@@ -344,14 +376,16 @@ def part_metrics(lines: list[str], cfg: dict) -> list[str]:
     id_rx = re.compile(rf"^({cfg['id_patterns']['metric']}):\s*(.*)")
     out = []
     for _, header, rows in tables(section(lines, cfg["sections"]["metrics"])):
-        if column(header, r"^metric") != 0:
+        col = column(header, r"^metric")
+        if col < 0 or col > 0 and column(header, r"^type$") != 0:
             continue
         for row in rows:
-            first = cell_at(row, 0)
+            first = cell_at(row, col)
             if not first or first.startswith("<"):
                 continue
             m = id_rx.match(first)
-            out.append(f"- {m.group(1)}: {m.group(2)}" if m else f"- {first}")
+            kind = f"{cell_at(row, 0)}: " if col else ""  # "Type | Metric" tables: "Primary: ..."
+            out.append(f"- {kind}{m.group(1)}: {m.group(2)}" if m else f"- {kind}{first}")
     return ["## Metrics"] + out if out else []
 
 
@@ -366,6 +400,7 @@ def build(text: str, cfg: dict, source_name: str = "prd.md") -> str:
         part_access(lines, cfg),
         part_requirements(lines, cfg),
         part_questions(lines, cfg),
+        part_flows(lines, cfg),
         part_screens(lines, cfg),
         part_features(lines, cfg),
         part_metrics(lines, cfg),
@@ -401,26 +436,9 @@ def is_stale(prd: Path, digest_file: Path) -> bool:
 # ───────────────────────────────────────────────────────────── cli
 
 def find_run(name: str) -> Path | None:
-    """
-    A run folder by exact name, by unique partial name ("expense" → "04-expense-capture"), or by a
-    workspace-relative path inside it, such as a feature run's `Upstream:` value.
-    """
-    name = name.removeprefix("./").strip("/")
-    if "/" in name:
-        name = name.split("/", 1)[0]
-    if not name or name.startswith("."):
-        return None  # a run is a top-level folder; nothing outside the workspace
-    runs = [p for p in ROOT.iterdir() if p.is_dir() and re.match(r"^\d+-", p.name)]
-    exact = [p for p in runs if p.name == name]
-    if exact:
-        return exact[0]
-    hits = [p for p in runs if name in p.name]
-    if len(hits) == 1:
-        return hits[0]
-    if hits:
-        print(f"'{name}' matches more than one run: {', '.join(sorted(h.name for h in hits))}",
-              file=sys.stderr)
-    return None
+    """A run by path (such as a feature run's `Upstream:` value), name or unique partial name,
+    at any depth in the workspace. See runs.py."""
+    return runs_mod.find_run(name, ROOT)
 
 
 def main(argv: list[str]) -> int:

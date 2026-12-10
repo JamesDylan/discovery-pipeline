@@ -72,8 +72,9 @@ Stay quiet in the middle of a stage. Say in the pipeline's `CONTEXT.md` where at
 Never mix layer 3 and layer 4 in one file. Rules are absorbed as constraints; working files are
 processed as input.
 
-**13. Name every input by exact relative path, and label it.** `Reference:` for layer 3, `Working:`
-for layer 4. Nothing loads unless it is named. No more than 2 files are loaded by every stage.
+**13. Name every input by exact path, and label it.** `Reference:` for layer 3, `Working:`
+for layer 4. A path that starts with `_shared/` is from the workspace root; a path that starts with
+`../` is relative to the contract. Never write `../../_shared/`: a run may sit at any depth. Nothing loads unless it is named. No more than 2 files are loaded by every stage.
 
 **14. One home per fact.** If it is true in `_shared/`, the contract points at it. It never restates
 it.
@@ -98,7 +99,7 @@ empty: an empty promise is worse than none.
 "if this is a feature PRD, then…" to a contract.
 
 **20. Runs connect only through output files.** A run may name one other run's output as its
-`Upstream:` (workspace-relative). It never reads another run's working folders. A stage reads the
+`Upstream:` (a path from the workspace root, e.g. `NN-<slug>/04_prd/output/prd.md`). It never reads another run's working folders. A stage reads the
 upstream file only if its Inputs say so. When the upstream file changes, `./eval` reports
 `lineage.stale` on every output built on the old version.
 
@@ -133,14 +134,19 @@ memory can orient, act and report status from the files alone. If it cannot, the
 1. Write the break point (rule 2) and the stage list as a table: stage, type, one job, output file.
 2. Create `_templates/<pipeline>/`:
    - `CLAUDE.md` — run identity with `- **Pipeline:** <pipeline>` and `- **Upstream:** none`, a
-     title placeholder, and a Route section.
+     title placeholder, and a Route section. Optional: a `Runs folder: <path from the workspace
+     root>` line, which tells `new` where this pipeline's runs go and overrides the one in
+     `_shared/CONTEXT.md` (an instance's `Runs folder for <pipeline>:` line there wins over it).
+     `<name>` segments are placeholders `new` fills per run. Runs are found at any depth either way.
    - `CONTEXT.md` — the **Running order** table with a `Type` column (`core`, `live` or
      `optional`), a **Gates** line, Status, the missing-input rule, and where attention goes.
    - One `NN_<name>/CONTEXT.md` per stage, with the four sections.
 3. Add any reference files to `_shared/` and list them in `_shared/CONTEXT.md`. In the engine, add
    blank or starter versions to `SEED` in `_eval/manifest.py`.
 4. Register it under `pipelines` in `_eval/checks.json`: `canonical_outputs`, `optional_stages`
-   (must match the table), `terminal_folders`, `behaviour_stages`.
+   (must match the table), `terminal_folders`, `behaviour_stages`. An instance adding its own
+   pipeline registers it in `_eval/checks.local.json` instead, so pulling the engine never
+   overwrites it (see `_eval/README.md`).
 5. Add the pipeline to the table in the workspace `CONTEXT.md`.
 6. Run `./eval`. Fix every failure.
 7. Add rubrics and a fixture case (`_eval/fixtures/<pipeline>/run/CLAUDE.md` plus `seed/`), then

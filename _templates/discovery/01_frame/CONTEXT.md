@@ -4,9 +4,10 @@ One job: establish the problem, before any solving. Most time-boxed pushes fail 
 the problem as handed over.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/product-context.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/product-context.md`
 - Working (this run): `../00_setup/output/inventory.md`
 - Working (this run): `../CLAUDE.md`
 - **Do NOT load:** `../02_explore/` onward. No solutions in this stage.

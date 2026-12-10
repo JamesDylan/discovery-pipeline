@@ -1,7 +1,7 @@
 # 101-prototype-handoff — convert the vision into briefs the prototyping tool can build
 
 One job: produce the instructions that let the prototyping tool named in
-`../_shared/prototype-target.md` stand up a look-and-feel UI of the synthesised vision, without
+`_shared/prototype-target.md` stand up a look-and-feel UI of the synthesised vision, without
 anyone re-deriving the vision from scratch.
 
 **Optional and discrete.** Run it for the surfaces that need more than one run's territory. Single-
@@ -23,9 +23,9 @@ mapped persona cast and a declared fake/real line. *"If you can't write the ques
 what to prototype."* Nothing upstream in this pipeline produces that question. This stage does.
 
 ## Inputs
-- Reference (every run): `../_shared/operating-principles.md`
-- Reference (every run): `../_shared/house-view.md`
-- Reference: `../_shared/prototype-target.md` — which tool, where its docs live, its brief format,
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference: `_shared/prototype-target.md` — which tool, where its docs live, its brief format,
   and the conventions the steps below apply "per the target"
 - Working: `../99-vision-synthesis/output/12-month-vision.md` — the through-line and sequencing
 - Working: each run's `CLAUDE.md` — sphere of influence, which decides who owns each surface

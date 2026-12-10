@@ -4,10 +4,11 @@ One job: write the feature PRD from the decided behaviour. Assert nothing `01_be
 decide.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/prd-principles.md`
-- Reference: `../../_shared/feature-prd-template.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/prd-principles.md`
+- Reference: `_shared/feature-prd-template.md`
 - Working (this run): `../00_intake/output/intake.md`
 - Working (this run): `../01_behaviour/output/behaviour.md`
 - Working (this run): `../CLAUDE.md` — run identity

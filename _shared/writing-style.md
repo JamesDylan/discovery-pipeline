@@ -1,9 +1,9 @@
 # Writing style
 
-One home for how every output is written: one-pagers, PCBs, PRDs, direction and vision files. Every stage loads it. Change the wording here and every pipeline follows.
+One home for how every output is written: PRDs, direction and vision files, playback decks. Every stage loads it. Change the wording here and every pipeline follows.
 
 ## Rules
-1. **Write the outcome, not the mechanism.** Say what the traveler, admin or PM can do or has. Do not say what the system stores, checks or counts. Use a technical word only when the reader needs it. Acceptance criteria and check notes are the exception: they may name their instrument and test data.
+1. **Write the outcome, not the mechanism.** Say what the user, admin or PM can do or has. Do not say what the system stores, checks or counts. Use a technical word only when the reader needs it. Acceptance criteria and check notes are the exception: they may name their instrument and test data.
 2. **Evidence shows cost to the reader.** Say what the problem costs them, then give the number and its source. Do not describe how we found it.
 3. **Simple English.** One idea per sentence, active voice. One term for one meaning. No idiom or metaphor.
 4. **Short.** Bullets over paragraphs. Link detail, do not paste it.

@@ -4,9 +4,10 @@ One job: the behaviour of the feature in every state, including the unhappy ones
 write the PRD yet.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/prd-principles.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/prd-principles.md`
 - Working (this run): `../00_intake/output/intake.md`
 - Working (this run): `../CLAUDE.md` — run identity
 - Working (upstream): the `prd-digest.md` beside the file the `Upstream:` line names, not that file

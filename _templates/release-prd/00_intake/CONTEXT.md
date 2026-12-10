@@ -4,9 +4,10 @@ One job: list every source this release rests on, and confirm each one can be re
 on the problem yet.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
-- Reference: `../../_shared/product-context.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
+- Reference: `_shared/product-context.md`
 - Working: `../CLAUDE.md` — run identity, and the file its `Upstream:` line names, if any
 - **Do NOT load:** any other stage folder of this run.
 

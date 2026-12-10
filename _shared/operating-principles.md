@@ -13,7 +13,7 @@ How Claude behaves in every stage of this workspace.
 7. **Load only what the contract names.** Context is selected on purpose, not by crawling.
 8. **Short.** Bullets over paragraphs. Neutral and factual.
 9. **One question at a time.** Never issue a batch. See below.
-10. **Plain English.** Simplified technical English. See below.
+10. **Plain English.** Write outcomes in simple words. See `_shared/writing-style.md`.
 
 ## One question at a time
 
@@ -40,20 +40,4 @@ Rules that hold throughout:
 
 ## Plain English
 
-Write for a reader who is fluent but busy, and for whom English may be a second language. Think Simple Technical English.
-
-- One idea per sentence. Under 20 words. Active voice.
-- Simple present or past tense. Avoid conditionals stacked on conditionals.
-- One word for one meaning. Pick a term and reuse it — do not elegantly vary it.
-- No idiom, no metaphor, no sport or war language: "move the needle", "boil the ocean",
-  "take a swing at", "land the plane".
-- No filler openers: "Great question", "Let's dive in", "It's worth noting that".
-- Expand a domain acronym on first use in a session. Company jargon is fine when it is precise.
-- Write numbers as numerals. State the unit and the period.
-- This is about wording, not rigour. Keep the hard claim; say it in simpler words.
-
-## The attention trade
-
-Human judgement is expensive and best spent at the ends: heavy at the start setting direction,
-light through the middle while the work grinds, heavy at the end deciding if this is right.
-A little judgement at the two ends saves an enormous amount of churn in between. Claude should pull hard for input at stage boundaries and stop asking in the middle of one.
+How outputs are written is in `_shared/writing-style.md`. It is the one home for wording rules.

@@ -15,7 +15,7 @@ The facilitator's guide. `README.md` covers how to open the workspace and type c
 
 | # | What | How | Output |
 |---|---|---|---|
-| 1 | Pick the problem | One sentence, plus a short slug (`expense-capture`). Check no existing run already covers it — if one does, work in that run | — |
+| 1 | Pick the problem | One sentence, plus a short slug (`onboarding-checklist`). Check no existing run already covers it — if one does, work in that run | — |
 | 2 | Shared context *(first run only)* | Check `_shared/product-context.md`, `house-view.md` and `timeline.md` are filled and current. See README → Full setup | — |
 | 3 | Create the run | `new discovery <slug>` | `NN-<slug>/CLAUDE.md` filled |
 | 4 | Setup | `work <run>/00_setup` — skippable for small or solo runs | `inventory.md` |
@@ -50,7 +50,7 @@ Detail on every stage: who is involved, what it is really for, and what usually 
 
 ## Two rules to follow every time
 
-1. **Start Claude Code at the workspace root**, never inside a run or stage folder. The root `CLAUDE.md` (which loads `AGENTS.md`) only loads from there, and the stage files' relative paths only resolve from there.
+1. **Start Claude Code at the workspace root**, never inside a run or stage folder. The root `CLAUDE.md` (which loads `AGENTS.md`) only loads from there, and the stage files' `_shared/` paths are from there.
 2. **Use a fresh conversation for each stage.** Type `/clear` between stages. In one long chat, earlier stages leak into later ones and Claude's questions get weaker.
 
 ## Day 0 — Setup (stage 00)
@@ -143,12 +143,13 @@ a live meeting, not a Claude session.
    repeats the exact problem this process exists to fix.
 7. State the decision you are asking for, and what happens if it is not made.
 
-**Output:** `06_playback/output/playback.md`. Also add the decision and its conditions to
+**Output:** `06_playback/output/playback-deck.html`, a short deck (Data, Problem, Product,
+Opportunity) cut from the supporting answers in `playback.md`. Also add the decision and its conditions to
 `_shared/decision-log.md`.
 
 **Done when:** there is a clear decision. "Good work, let's discuss next week" is not a decision.
 
-> **Watch out.** Do not bring a polished slide deck — it suggests the work cannot speak for itself.
+> **Watch out.** One idea per slide, every number sourced. Do not walk the questions one by one.
 > Write the decision down **before anyone leaves the room**. A decision that is not written down
 > did not happen.
 
@@ -312,7 +313,7 @@ deliverable.
 2. One home for each fact. If it is in `_shared`, point to it — do not copy it.
 3. Change `_templates/discovery`, never a live run.
 4. Every session ends with a saved file.
-5. No polished slide deck at the playback.
+5. One short deck at the playback, one idea per slide, every number sourced.
 6. Stage `08` is not optional.
 
 ---

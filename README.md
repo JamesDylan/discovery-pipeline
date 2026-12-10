@@ -14,14 +14,14 @@ No tool to learn. No special software. Folders hold the order, files hold the st
 ## Quick start (5 minutes)
 
 1. **Open the workspace root** (the folder this README is in) in Claude Code — desktop app, IDE, or `claude` in a terminal. Always the root, never a subfolder.
-2. **Type:** `new discovery expense-capture` (or `new release-prd …`, `new feature-prd …`) Claude copies `_templates/discovery` to the next free number (e.g. `05-expense-capture`) and asks you the run's identity questions, one at a time.
-3. **Start a new conversation and type:** `work expense-capture`
+2. **Type:** `new discovery onboarding-checklist` (or `new release-prd …`, `new feature-prd …`) Claude copies `_templates/discovery` to the next free number (e.g. `05-onboarding-checklist`), at the workspace root unless `_shared/CONTEXT.md` names a `Runs folder:`, and asks you at most three plain questions, one at a time. It fills the rest with defaults you can change later in the run's `CLAUDE.md`.
+3. **Start a new conversation and type:** `work onboarding-checklist`
    Claude checks what's done, proposes the next stage, runs it, and stops at the human check.
 4. Repeat step 3 — one stage per conversation. (`/clear` starts a fresh one.)
 
-Prefer doing it by hand? Copy `_templates/<pipeline>`, rename it `NN-your-problem`, fill its `CLAUDE.md`, then go to step 3.
+Prefer doing it by hand? Copy `_templates/<pipeline>` anywhere in the workspace, rename it `NN-your-problem`, fill its `CLAUDE.md`, then go to step 3.
 
-> **Why the number?** The eval and the status check find runs by their number prefix. It is only an ID. Runs of every pipeline share one number sequence.
+> **Why the number?** The eval and the status check find runs by their number prefix, in any folder at any depth. It is only an ID. Runs of every pipeline share one number sequence.
 
 ## Pipelines and how runs connect
 
@@ -31,7 +31,7 @@ Prefer doing it by hand? Copy `_templates/<pipeline>`, rename it `NN-your-proble
 | `release-prd` | The PRD for a key release. Short: it names its features, it does not specify them |
 | `feature-prd` | One feature, specified for agentic delivery. Anyone can start one at any time |
 
-A run can build on one other run's output: its `Upstream:` line. A feature PRD usually points at a release PRD's `04_prd/output/prd.md`, but reads `prd-digest.md` beside it: one line per ID instead
+A run can build on one other run's output: its `Upstream:` line, a path from the workspace root. A feature PRD usually points at a release PRD's `04_prd/output/prd.md`, but reads `prd-digest.md` beside it: one line per ID instead
 of the whole PRD. The agent keeps the digest current with `./digest`, as the stage contracts say; you never run it yourself. When the digest changes, `./eval` flags every feature PRD built on the old version (`lineage.stale`). Re-run the stage, or check it and type `./eval --accept <run>/<stage>`.
 
 `release-prd` and `feature-prd` are skeletons: the stages and checks are set, the processes are first drafts.
@@ -45,7 +45,7 @@ of the whole PRD. The agent keeps the digest current with `./digest`, as the sta
 | `work <run>/<stage>` | **Manual.** Runs that one stage. Use it to skip ahead, go back, or re-run |
 | `status` or `status <run>` | Lists runs by pipeline, which stages are done and what's next. Changes nothing |
 
-`<run>` can be part of the name — `work churn` finds `04-reduce-churn`. Close wording works too
+`<run>` can be part of the name or its number, wherever the run sits: `work churn` and `work 4` both find `04-reduce-churn`. Close wording works too
 ("what's next on churn?"). The exact behaviour is defined in `AGENTS.md` → Commands.
 
 **Two habits that matter:**
@@ -75,7 +75,7 @@ way you would brief a new senior hire: specific, opinionated, easy to disagree w
 **2. Run identity — `<your-run>/CLAUDE.md`**
 
 `new` fills this with you. Doing it by hand: fill the identity block (problem, sphere of influence,
-pair, owner, questions in scope). Delete the `Run-specific notes by stage` section if you have
+pair, owner, questions in scope). Delete the `Anything else the agent should know?` section if you have
 nothing for it — an empty heading misleads later stages.
 
 **3. Stage 00 — `work <your-run>/00_setup`**
@@ -130,7 +130,7 @@ README.md        this file
 AUTHORING.md     the rules for designing a pipeline
 RUNBOOK.md       facilitator's guide for discovery: roles, each stage in detail, what goes wrong
 _shared/         background every stage uses. Write once, every run improves
-_templates/      the blank methods, one folder per pipeline. Copy one to start a run
+_templates/      the blank methods, one folder per pipeline
 NN-<run>/        one run going through its pipeline's stages
 99-, 100-, 101-  discovery: combine runs into one vision; optionally render it or brief the prototyping tool
 _eval/, eval     the self-check
@@ -275,14 +275,14 @@ them to disagree. If they cannot, it is not a position yet.
 2. **One home for each fact.** If it is in `_shared`, point to it. Do not copy it.
 3. **Keep the method and live work separate.** Change `_templates/<pipeline>`, never a live run.
 4. **Every session ends with a saved file.** Write the decision down before you leave the room.
-5. **No polished slide deck at the playback.** Use the real work.
+5. **One short deck at the playback.** One idea per slide, every number sourced, cut from the real work.
 6. **Stage `08` is not optional.** It is the reason this workspace exists.
 
 ## 10. Glossary
 
 | Term | Meaning |
 | --- | --- |
-| **Run** | One piece of work going through one pipeline's stages, in its own numbered folder (e.g. `01-<slug>`) |
+| **Run** | One piece of work going through one pipeline's stages, in its own numbered folder (e.g. `01-<slug>`). It can sit in any folder |
 | **Stage** | One numbered folder inside a run, with one job |
 | **Workspace root** | The top folder — the one that contains `README.md`, `RUNBOOK.md` and `_templates` |
 | **`output/` folder** | Where each stage saves its file. A file here means the stage is done |
@@ -296,7 +296,7 @@ them to disagree. If they cannot, it is not a position yet.
 | **Plan-ready** | Product, Design and Engineering can all say "I can plan against this" |
 | **House view** | The team's opinion of what good looks like for the product. `_shared/house-view.md` |
 | **Walk test** | Can a fresh assistant find its way, do the work and report status from the files alone? |
-| **Slug** | A short, lowercase, hyphenated name for a run, e.g. `expense-capture` |
+| **Slug** | A short, lowercase, hyphenated name for a run, e.g. `onboarding-checklist` |
 
 ---
 

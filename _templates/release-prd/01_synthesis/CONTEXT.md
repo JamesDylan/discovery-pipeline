@@ -4,8 +4,9 @@ One job: say what the sources agree on, where they conflict, and what none of th
 decide anything yet.
 
 ## Inputs
-- Reference (every run): `../../_shared/operating-principles.md`
-- Reference (every run): `../../_shared/house-view.md`
+- Reference (every run): `_shared/operating-principles.md`
+- Reference (every run): `_shared/house-view.md`
+- Reference (every run): `_shared/writing-style.md`
 - Working (this run): `../00_intake/output/sources.md` — and the sources it lists
 - Working (this run): `../CLAUDE.md` — run identity, and the `Upstream:` file, if any
 - **Do NOT load:** `../02_problem/` onward.
