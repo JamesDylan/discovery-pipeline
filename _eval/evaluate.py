@@ -244,6 +244,13 @@ def selftest() -> int:
         assert spec["pipelines"]["discovery"]["behaviour_stages"] == ["01_frame", "02_explore"]
         assert spec["placeholder_tokens"] == ["<fill>", "TBD"]
         assert spec["severities"] == {"a": "warn"}
+    with tempfile.TemporaryDirectory() as tmp:  # verdict + history
+        r = Results({})
+        out = Path(tmp) / "report"
+        assert write_verdict(r, ["structure"], 0.1, out) == "All clear"
+        assert (out / "latest.md").read_text().startswith("## ✅ All clear")
+        write_verdict(r, ["structure"], 0.1, out)
+        assert len((out / "history.csv").read_text().splitlines()) == 3  # header + 2 rows
     print("eval selftest ok")
     runs_mod.selftest()
     return 0
@@ -1542,6 +1549,31 @@ def load_history() -> list[dict]:
     return rows
 
 
+def write_verdict(r: Results, layers: list[str], duration: float, out: Path | None = None) -> str:
+    """latest.md (All clear / Needs attention) + one history.csv row, beside the HTML report. Returns the verdict line."""
+    out = out or REPORT_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    ok = not r.blocking
+    top = [f for f in r.findings if f.severity == "fail" and not f.ignored][:5]
+    c = r.counts
+    lines = [f"## {'✅ All clear' if ok else '❌ Needs attention'}", "",
+             f"{r.blocking} blocking · {c['warn']} warnings · {c['pass']} checks passed "
+             f"({'+'.join(layers)}, {duration:.1f}s)", ""]
+    lines += [f"- {f.scope or 'workspace'}: {f.message} ({f.file}:{f.line})" if f.line
+              else f"- {f.scope or 'workspace'}: {f.message} ({f.file})" for f in top]
+    if r.blocking > len(top):
+        lines.append(f"- …and {r.blocking - len(top)} more in index.html")
+    (out / "latest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    hist = out / "history.csv"
+    new = not hist.is_file()
+    with hist.open("a", encoding="utf-8", newline="") as fh:
+        if new:
+            fh.write("date,layers,blocking,warnings,duration\n")
+        fh.write(f"{datetime.now().astimezone().isoformat(timespec='seconds')},{'+'.join(layers)},"
+                 f"{r.blocking},{c['warn']},{duration:.1f}\n")
+    return "All clear" if ok else f"Needs attention: {r.blocking} blocking"
+
+
 def write_report(r: Results, layers: list[str], duration: float) -> tuple[Path, dict | None]:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     history = load_history()
@@ -1925,9 +1957,11 @@ def main() -> int:
 
     duration = time.time() - t0
     report, previous = write_report(r, layers, duration)
+    verdict = write_verdict(r, layers, duration)
 
     if not args.quiet:
         summarise(r, report, previous, duration)
+        print(f"  {verdict}\n")
     if args.open_report:
         subprocess.run(["open", str(report)], check=False)
 
