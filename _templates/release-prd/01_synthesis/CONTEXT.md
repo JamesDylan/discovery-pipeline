@@ -21,6 +21,9 @@ decide anything yet.
 ## Outputs
 - `synthesis.md` → `output/` — what we know, conflicts, gaps, assumptions with their status
 
+## Check
+`synthesis.md` gives every conflict a resolution or a named person who will resolve it.
+
 ## Human check
 Every conflict has a resolution or a named person who will resolve it. An unowned conflict will
 come back as a defect.

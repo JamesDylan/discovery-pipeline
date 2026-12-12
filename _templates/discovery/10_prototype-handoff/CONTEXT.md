@@ -109,6 +109,9 @@ Confirm the exact string with them rather than guessing it.
 - `HANDOFF.md` → `output/` — the ranked reading order, the settled decisions that must not be
   reopened, and the single next action naming the first surface to build.
 
+## Check
+Each brief in `prototype-briefs/` asks a question (not a feature) that its named owner would defend in a review.
+
 ## Human check
 Give one brief to someone who has not read the vision and ask them what question the prototype
 answers. If they answer with a feature description instead of a question, rewrite it. Then ask the

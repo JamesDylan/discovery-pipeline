@@ -21,6 +21,9 @@ One job: one problem statement, with the evidence behind it and the metric it mo
 ## Outputs
 - `problem.md` → `output/` — problem statement, evidence, metric, what is out
 
+## Check
+`problem.md` states the metric and its current value with evidence strong enough to write a PRD against.
+
 ## Human check
 Say the metric and its current value without looking. If you cannot, the evidence is not strong
 enough to write a PRD against.

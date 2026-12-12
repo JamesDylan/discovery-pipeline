@@ -195,10 +195,12 @@
       "llama3.1"
     ]
   },
+  "scorecard": {"heavy_edit": 0.2, "fixture": "_eval/fixtures/discovery"},
   "severities": {
     "walk.entrypoint-missing": "fail",
     "walk.route-target-missing": "fail",
     "contract.missing-section": "fail",
+    "contract.check-missing": "fail",
     "contract.input-unresolved": "fail",
     "contract.input-stage-missing": "fail",
     "contract.upstream-not-run": "info",

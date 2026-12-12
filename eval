@@ -8,6 +8,8 @@
 #   ./eval legibility               local model executes each stage — is the contract unambiguous?
 #   ./eval legibility --stage 02_explore --keep
 #   ./eval prd [run]                PRD content: pointers, IDs, house values, template leftovers
+#   ./eval scorecard [run]          one row per stage: check, edit%, where to fix. No run: the discovery fixture;
+#                                   with a run it also writes scorecard.md into that run
 #
 # Costs tokens — run at a checkpoint, not while editing:
 #   ./eval behaviour                Claude runs the stages and grades the output

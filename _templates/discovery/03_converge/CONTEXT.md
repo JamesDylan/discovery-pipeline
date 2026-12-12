@@ -37,6 +37,9 @@ One job: one direction, with the trade-off owned rather than hidden.
   stated plainly, reversal conditions
 - Append the call to `_shared/decision-log.md`
 
+## Check
+`direction.md` names one direction and states its trade-off in a sentence that costs something.
+
 ## Human check
 Read the trade-off sentence to someone who wasn't in the room. If they don't wince slightly, it
 isn't a real trade-off.

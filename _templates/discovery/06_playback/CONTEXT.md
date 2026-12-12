@@ -102,6 +102,9 @@ Walk the deck without the notes. If a slide needs more than 30 seconds of explan
 - `playback.md` → `output/` — the supporting document: the eight answers, the decision requested, expected questions
 - After the session: the decision made and conditions attached, appended to `_shared/decision-log.md`
 
+## Check
+`playback.md` tells the one-line story (problem and what we will do about it) and the decision is written into the log.
+
 ## Human check
 Say the one-line story out loud to someone outside the run. If they can't say back the problem and
 what we'll do about it, fix the story before the slides. Write the decision into the log before

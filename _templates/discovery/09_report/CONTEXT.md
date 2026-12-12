@@ -65,6 +65,9 @@ failure. That wider claim is `100-report`'s job, and only after `99` has done th
 - `gaps.md` → `output/` — slots that could not be sourced, and what was decided about each
 - `vision-report.html` → `output/` — one self-contained file, no build step, no external assets
 
+## Check
+`vision-report.html` opens on a laptop and prints, and every claim reaches its evidence in one click.
+
 ## Human check
 Open it on a laptop, hand it to someone in the room, and have them find the evidence for the single
 number they trust least. If they can't get from the claim to its working in one click, the folding

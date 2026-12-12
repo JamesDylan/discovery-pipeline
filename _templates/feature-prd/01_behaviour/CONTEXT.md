@@ -27,6 +27,9 @@ write the PRD yet.
 ## Outputs
 - `behaviour.md` → `output/` — users and jobs, main path, states with outcomes, non-goals, open decisions
 
+## Check
+`behaviour.md` gives every reachable state, including the unhappy path, a defined outcome.
+
 ## Human check
 Walk the unhappy path aloud. Every state you reach has a defined outcome. Any state without one will
 be invented by whoever builds it.

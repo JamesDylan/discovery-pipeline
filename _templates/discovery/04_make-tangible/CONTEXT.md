@@ -36,6 +36,9 @@ not pixel-perfect, not build-ready.
 - Prototype / designs (linked)
 - `artefact-notes.md` → `output/` — what it shows, what it deliberately doesn't, the three frames
 
+## Check
+`artefact-notes.md` describes the artefact and the bet it makes, so someone outside the pair can say the bet back.
+
 ## Human check
 Hand it to someone outside the pair with no narration. They describe the bet back to you, or it
 isn't resolved.

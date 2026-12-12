@@ -39,5 +39,8 @@ No option is judged here. If the user starts ranking, stop them.
 - `options.md` → `output/` — each option with: the underlying bet, how it works, what it assumes,
   why someone smart would choose it
 
+## Check
+`options.md` holds a set of distinct options, at least one of which is uncomfortable, each with its assumption stated.
+
 ## Human check
 Point at the option that makes you uncomfortable. If there isn't one, the set is too narrow — go again.

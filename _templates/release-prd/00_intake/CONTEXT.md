@@ -21,6 +21,9 @@ on the problem yet.
 ## Outputs
 - `sources.md` → `output/` — sources with location, date, owner and access status; gaps by severity
 
+## Check
+`sources.md` lists the sources, including the one you would trust most if two disagreed.
+
 ## Human check
 Point at the one source you would trust most if two disagreed. If it is not on the list, the list is
 not finished.
