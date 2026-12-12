@@ -18,6 +18,8 @@ From the workspace root:
 ./eval doctor           # check the local Ollama model, once
 ./eval legibility       # local model runs the stages — free, repeatable
 ./eval all              # everything, including the graded behavioural layer
+./eval scorecard        # one row per stage of the discovery fixture: check, edit%, fix here
+./eval scorecard <run>  # same for a run, and writes scorecard.md into it
 ./eval selftest         # the eval's own self-checks: checks.local.json merge, run discovery
 ```
 
@@ -62,6 +64,7 @@ touch a contract.
 | `contract.output-mismatch` | A stage's Outputs section and the canonical map disagree on what it produces |
 | `contract.table-mismatch` | The pipeline table in `CONTEXT.md` promises a different filename than the contract delivers |
 | `contract.do-not-load-conflict` | A path sits in both Inputs and "Do NOT load" — the contract contradicts itself |
+| `contract.check-missing` | A template stage has no `## Check`: one sentence of pass criteria a person can read. It is the `check` column of the scorecard |
 | `contract.always-loaded-missing` | A stage forgets to name `operating-principles.md` or `house-view.md` |
 | `identity.placeholder` | A run's `CLAUDE.md` still has `<fill>` in it, so every stage runs on a blank identity |
 | `identity.empty-promise` | `Anything else the agent should know?` exists but is empty, and four contracts point at it |
@@ -77,6 +80,16 @@ touch a contract.
 | `ledger.edit-rate` | Informational: per pipeline and per stage, how many outputs a person approved, edited or rejected, from `_eval/ledger.jsonl`. See `_tools/README.md` |
 | `order.out-of-sequence` | A stage produced output without its declared inputs existing. Legal if deliberate, suspicious otherwise |
 | `contract.upstream-not-run` | Informational: an input isn't there yet because its stage hasn't run |
+
+### `scorecard` — free, one row per stage
+
+`./eval scorecard` prints, for each stage of the discovery template, `stage check edit% $ words/budget cited/loaded fix here`
+and an overall grade (A: checks pass and edit rate under `scorecard.heavy_edit` in `checks.json`; B: some heavy edits;
+C: a check failed). With no argument it scores the fixture (`_eval/fixtures/discovery`) and writes nothing. With a run
+(`./eval scorecard <run>`) it also writes `scorecard.md` in the run folder. `check` is the first word of the stage's
+`check.md`, `edit%` the mean from `_eval/ledger.jsonl`; a metric with no data prints `-`. `$`, `words/budget` and
+`cited/loaded` print `-` until the engine logs them. `fix here` names a cause and file, today only
+`contract: <check> in <CONTEXT.md>` for a blocking structure finding.
 
 ### `legibility` — free, local model, run it after editing any contract
 

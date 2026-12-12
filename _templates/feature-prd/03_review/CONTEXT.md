@@ -25,5 +25,8 @@ agent prepares it and writes it up; it never simulates the meeting.
 ## Outputs
 - `review.md` → `output/` — decisions, changes made, open questions with owners and dates
 
+## Check
+`review.md` confirms engineering could start building from `feature-prd.md` tomorrow without another meeting.
+
 ## Human check
 Engineering would start building from `feature-prd.md` tomorrow without another meeting.

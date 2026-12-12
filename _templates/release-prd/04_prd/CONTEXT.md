@@ -55,5 +55,8 @@ not decide.
 - `feature-intakes/<slug>.md` → `output/` — one per candidate feature. `new feature-prd <slug>`
   copies it into the feature run as its `00_intake` output
 
+## Check
+`prd.md` alone lets an engineer say what ships in this release and what does not.
+
 ## Human check
 An engineer reads only `prd.md` and can say what ships in this release and what does not.

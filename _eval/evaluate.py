@@ -522,6 +522,16 @@ def check_stage_contract(r: Results, run: Path, stage: str, canonical: dict,
                   detail="Every stage contract needs Inputs, Process, Outputs and a Human check or Check. "
                          "A stage with no Outputs section leaves nothing behind.")
 
+    # a template stage must declare its one-sentence Check (a run copy may predate the rule)
+    if base != run:
+        if any(h.lower() == "check" and b.strip() for h, (_, b) in secs.items()):
+            r.ok("contract.check-missing")
+        else:
+            r.add("contract.check-missing", "no non-empty '## Check' section (one sentence of pass criteria)",
+                  scope=scope, file=rel(path),
+                  detail="Every template stage declares what a pass looks like, in one sentence a person can "
+                         "read. It is the first column of ./eval scorecard.")
+
     inputs_body = next((b for h, (_, b) in secs.items() if h.lower().startswith("inputs")), "")
     outputs_key = next((h for h in secs if h.lower().startswith("outputs")), None)
     named, forbidden = split_inputs(inputs_body)
@@ -1789,16 +1799,61 @@ def summarise(r: Results, report: Path, previous: dict | None, duration: float) 
 
 # ───────────────────────────────────────────────────────────── main
 
+# ───────────────────────────────────────────────────────────── scorecard
+
+def scorecard(spec: dict, run_arg: str | None) -> int:
+    """`./eval scorecard [run]`: one row per template stage. Metrics with no data yet print `-`."""
+    cfg = spec.get("scorecard", {})
+    if run_arg:
+        run = runs_mod.find_run(run_arg, ROOT)
+        if run is None:
+            print(f"no run matches '{run_arg}'", file=sys.stderr)
+            return 2
+        pipeline, where, title = pipeline_of(run, spec), run, f"Run {run.name}"
+    else:  # the fixture: seed outputs of a discovery run, nothing logged
+        fixture = cfg.get("fixture", "_eval/fixtures/discovery")
+        pipeline, where, title = spec.get("default_pipeline", "discovery"), ROOT / fixture / "seed", f"Fixture {fixture}"
+    r = Results(spec)
+    run_structure(r)
+    ledger = [x for x in ledger_mod.read_rows() if x.get("pipeline") == pipeline
+              and (not run_arg or x.get("run") == run.name)]
+    rows, failed, edited, data = [], False, False, bool(ledger)
+    for stage in template_stages(spec, pipeline):
+        words = read(where / stage / "check.md").split(None, 1)
+        check = words[0].rstrip(":").lower() if words else "-"
+        ratios = [float(x.get("edit_ratio", 0)) for x in ledger if x.get("stage") == stage]
+        mean = sum(ratios) / len(ratios) if ratios else None
+        # fix here: a blocking contract finding for this stage names its file
+        bad = next((f for f in r.findings if f.severity == "fail" and not f.ignored
+                    and f.scope == f"_templates/{pipeline} / {stage}"), None)
+        failed |= check == "fail" or bad is not None
+        edited |= mean is not None and mean >= cfg.get("heavy_edit", 0.2)
+        data |= check != "-"
+        rows.append((stage, check, f"{mean:.0%}" if ratios else "-", "-", "-", "-",
+                     f"contract: {bad.check} in {bad.file}" if bad else "-"))
+    grade = "C" if failed else "B" if edited else "A" if data else "-"
+    cols = ("stage", "check", "edit%", "$", "words/budget", "cited/loaded", "fix here")
+    w = [max(len(x[i]) for x in [cols, *rows]) for i in range(6)]
+    out = "\n".join([f"{title} ({pipeline} pipeline)   grade: {grade}", ""] +
+                    ["  ".join(c.ljust(n) for c, n in zip(row, w + [0])).rstrip() for row in [cols, *rows]])
+    print(out)
+    if run_arg:
+        (run / "scorecard.md").write_text("```\n" + out + "\n```\n", encoding="utf-8")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="eval", description="Evaluate the pipeline workspace.")
     ap.add_argument("layer", nargs="?", default="structure",
-                    choices=["structure", "legibility", "behaviour", "all", "doctor", "prd", "selftest"],
+                    choices=["structure", "legibility", "behaviour", "all", "doctor", "prd", "selftest", "scorecard"],
                     help="structure (free) · legibility (local model, free) · "
                          "behaviour (costs tokens) · all · doctor (check the local model) · "
-                         "prd (free checks on PRD content)")
+                         "prd (free checks on PRD content) · "
+                         "scorecard (one row per stage: check, edit rate, where to fix)")
     ap.add_argument("run", nargs="?",
-                    help="prd: one run, or a unique part of its name. Default: every PRD run.")
+                    help="prd: one run, or a unique part of its name. Default: every PRD run. "
+                         "scorecard: the run to score (writes scorecard.md into it). Default: the discovery fixture.")
     ap.add_argument("--stage", action="append", default=[],
                     help="stage to test, repeatable. Default: each case's pipeline's "
                          "behaviour_stages in checks.json.")
@@ -1831,6 +1886,9 @@ def main() -> int:
 
     if args.layer == "doctor":
         return doctor(spec)
+
+    if args.layer == "scorecard":
+        return scorecard(spec, args.run)
 
     r = Results(spec)
     layers: list[str] = []

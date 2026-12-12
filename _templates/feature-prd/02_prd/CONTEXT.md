@@ -28,6 +28,9 @@ decide.
 ## Outputs
 - `feature-prd.md` → `output/` — the feature PRD
 
+## Check
+`feature-prd.md` has acceptance criteria an engineer who has not seen the feature can say how to test.
+
 ## Human check
 Give one acceptance criterion to an engineer who has not seen the feature. If they cannot say how
 they would test it, rewrite it.

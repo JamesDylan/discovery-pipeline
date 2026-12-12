@@ -31,5 +31,8 @@ yet.
   Screens it owns, Open questions, Sources and constraints. The release run's `04_prd` writes the
   same shape
 
+## Check
+`intake.md` states the feature in one sentence that the release owner recognises as their feature.
+
 ## Human check
 Read the feature sentence to the release owner. If they describe a different feature, stop here.

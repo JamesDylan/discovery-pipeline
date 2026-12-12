@@ -21,6 +21,9 @@ handoff is wrong, the feature PRD is wrong — fix it there.
 ## Outputs
 - `handoff.md` → `output/` — what was written, where, and how to validate it
 
+## Check
+`handoff.md` is accepted by the delivery tool without hand edits.
+
 ## Human check
 The delivery tool accepts the artefacts without hand edits. If it needs edits, fix the feature PRD
 or `delivery-target.md`, then re-run this stage.

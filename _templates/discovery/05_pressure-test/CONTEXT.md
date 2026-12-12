@@ -40,6 +40,9 @@ Anything unsorted will ambush the playback.
 - `pressure-test.md` → `output/` — attacks run, what broke, what changed, risks classified,
   technical questions for Engineering
 
+## Check
+`pressure-test.md` records what changed because of this stage, or says specifically why the direction survived intact.
+
 ## Human check
 Name the one thing that changed because of this stage. If nothing changed, say specifically why the
 direction survived intact — and be suspicious of the answer.

@@ -38,5 +38,8 @@ This is the cheapest gate in the pipeline — correction here costs an hour, cor
 - `frame.md` → `output/` — problem statement (one sentence), outcomes, evidence for and against,
   load-bearing assumptions, explicit out-of-scope
 
+## Check
+`frame.md` states the problem in one sentence that could be wrong, with load-bearing assumptions marked and an explicit out-of-scope.
+
 ## Human check
 Read the problem statement aloud. If it could not be wrong, it says nothing — rewrite it.

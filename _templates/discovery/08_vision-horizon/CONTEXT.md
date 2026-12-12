@@ -44,6 +44,9 @@ believes about whether the product has a direction. This stage closes that gap.
 - `vision-horizon.md` → `output/` — the bet · Now/Next/Later with stated dependency · capabilities
   gained · what we're betting against · open questions that would change the view · **owner**
 
+## Check
+`vision-horizon.md` states one position in a sentence that someone could disagree with.
+
 ## Human check
 Say the one sentence to someone who works on the product but not on this run. Ask them to disagree with it.
 If they can't find anything to disagree with, it isn't a position yet.

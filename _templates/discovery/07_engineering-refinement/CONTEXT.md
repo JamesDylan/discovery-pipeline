@@ -40,5 +40,8 @@ One job: reach a scope all three disciplines will plan against. Output was decis
 - `solution-scope.md` → `output/` — agreed scope, updated design direction, technical approach,
   complexity notes, what was cut and why, open questions with owners
 
+## Check
+`solution-scope.md` carries a plain "I can plan against this" from each of the three disciplines.
+
 ## Human check
 Get each of the three disciplines to say the words "I can plan against this." Anything softer is a no.

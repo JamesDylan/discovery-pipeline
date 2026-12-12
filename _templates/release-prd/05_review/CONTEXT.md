@@ -28,6 +28,9 @@ prepares it and writes it up; it never simulates the meeting.
 ## Outputs
 - `review.md` → `output/` — decisions, changes made, open questions with owners and dates
 
+## Check
+`review.md` gives every open question an owner and a date.
+
 ## Human check
 Every open question has an owner and a date. An open question without an owner is a decision nobody
 is making.

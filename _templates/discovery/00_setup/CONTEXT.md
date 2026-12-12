@@ -32,6 +32,9 @@ ideas, or forming a point of view — stop them and say so. That boundary is thi
 - `inventory.md` → `output/` — assets, access status, gaps by severity, SMEs to book
 - `_shared/product-context.md` populated
 
+## Check
+`inventory.md` lists every source with its status, and `product-context.md` has no `<fill>` left.
+
 ## Human check
 Open `product-context.md` and read it end to end. If you learn nothing from your own file, it isn't
 filled yet.

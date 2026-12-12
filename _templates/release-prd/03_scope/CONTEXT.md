@@ -22,6 +22,9 @@ One job: what this release includes and excludes, with the trade-off owned.
 - `scope.md` → `output/` — the slice, what is out, the trade-off, candidate features with slugs
 - Append the call to `_shared/decision-log.md`
 
+## Check
+`scope.md` states the trade-off in a sentence that costs something and lists what is out.
+
 ## Human check
 Read the trade-off sentence to someone who was not in the room. If they do not wince slightly, it is
 not a real trade-off.
