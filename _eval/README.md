@@ -28,6 +28,10 @@ Runs are found at any depth, wherever the workspace keeps them (the rule is in `
 Terminal gives you a verdict and the top failures. The full detail is the HTML report at
 `_eval/report/index.html` — grouped, filterable, with the file and line for every finding.
 
+Every run also writes `_eval/report/latest.md` (heading **All clear** or **Needs attention**, counts, top
+failures) and appends a row to `_eval/report/history.csv` (date, layers, blocking, warnings, duration), and
+prints the same verdict as one line. Same shape as the vault's seat evals.
+
 Exit code is `1` if anything blocking failed, `0` otherwise. Safe to put in a pre-commit hook.
 
 ## Three tiers, and what each one actually tells you
